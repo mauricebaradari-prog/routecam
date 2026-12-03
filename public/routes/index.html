@@ -118,6 +118,12 @@ h1 span{color:var(--neon)}
 .clip .pl{position:absolute;inset:0;z-index:2;width:100%;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .clip .pl svg{width:30px;height:30px;padding:21px;box-sizing:content-box;border-radius:50%;background:var(--neon);fill:#000;box-shadow:0 0 0 8px rgba(204,255,0,.18);transition:transform .2s,opacity .3s}
 .clip .pl:hover svg{transform:scale(1.07)}
+.clip .pl:after{content:'';position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:3px solid rgba(204,255,0,.18);border-top-color:var(--neon);opacity:0;transition:opacity .3s;pointer-events:none}
+.clip.loading .pl:after{opacity:1;animation:rcspin .9s linear infinite}
+.clip.loading:before{background:linear-gradient(110deg,rgba(255,255,255,.02) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,.02) 70%) 0 0/200% 100%;animation:rcshim 1.4s linear infinite}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+@keyframes rcshim{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.clip.loading .pl:after,.clip.loading:before{animation:none}}
 .clip .pl:focus-visible svg{outline:2px solid #fff;outline-offset:6px}
 .clip.playing .pl svg{opacity:0}
 .clip .nx{position:absolute;left:50%;bottom:18px;z-index:3;transform:translateX(-50%);display:none;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--neon);color:#000;font:500 13px var(--sans);letter-spacing:.04em;cursor:pointer}

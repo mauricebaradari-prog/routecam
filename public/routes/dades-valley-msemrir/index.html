@@ -128,6 +128,12 @@ h1 span{color:var(--neon)}
 .clip .pl{position:absolute;inset:0;z-index:2;width:100%;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .clip .pl svg{width:30px;height:30px;padding:21px;box-sizing:content-box;border-radius:50%;background:var(--neon);fill:#000;box-shadow:0 0 0 8px rgba(204,255,0,.18);transition:transform .2s,opacity .3s}
 .clip .pl:hover svg{transform:scale(1.07)}
+.clip .pl:after{content:'';position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:3px solid rgba(204,255,0,.18);border-top-color:var(--neon);opacity:0;transition:opacity .3s;pointer-events:none}
+.clip.loading .pl:after{opacity:1;animation:rcspin .9s linear infinite}
+.clip.loading:before{background:linear-gradient(110deg,rgba(255,255,255,.02) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,.02) 70%) 0 0/200% 100%;animation:rcshim 1.4s linear infinite}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+@keyframes rcshim{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.clip.loading .pl:after,.clip.loading:before{animation:none}}
 .clip .pl:focus-visible svg{outline:2px solid #fff;outline-offset:6px}
 .clip.playing .pl svg{opacity:0}
 .clip .nx{position:absolute;left:50%;bottom:18px;z-index:3;transform:translateX(-50%);display:none;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--neon);color:#000;font:500 13px var(--sans);letter-spacing:.04em;cursor:pointer}
@@ -459,20 +465,20 @@ function rcMain(D){
   function ensure(c,playNow){
     if(!c||players.has(c)||!ytReady)return;
     if(LOCAL){c.classList.add('err');return}
-    var s=+c.dataset.s,f=document.createElement('iframe');
+    var s=+c.dataset.s,f=document.createElement('iframe');c.classList.add('loading');
     f.src=frameSrc(s,true,!playNow);f.allow='autoplay; encrypted-media; picture-in-picture';f.title='Video from '+s+' s';
     c.querySelector('.yt').appendChild(f);
     var pl=new YT.Player(f,{events:{
       onStateChange:function(e){
         if(e.data!==1)return;
-        if(playNow&&!c._primed){c._primed=true;c.classList.add('ready');e.target.unMute();e.target.setVolume(100);c.classList.add('playing');playing=c;hold=null;return}
-        if(!c._primed){c._primed=true;e.target.pauseVideo();e.target.seekTo(s,true);c.classList.add('ready');if(c._want){c._want=false;start(c)}}
+        if(playNow&&!c._primed){c._primed=true;c.classList.remove('loading');c.classList.add('ready');e.target.unMute();e.target.setVolume(100);c.classList.add('playing');playing=c;hold=null;return}
+        if(!c._primed){c._primed=true;e.target.pauseVideo();e.target.seekTo(s,true);c.classList.remove('loading');c.classList.add('ready');if(c._want){c._want=false;start(c)}}
       },
-      onError:function(e){c.classList.add('err');c.dataset.code=e.data}
+      onError:function(e){c.classList.remove('loading');c.classList.add('err');c.dataset.code=e.data}
     }});
     players.set(c,pl);
   }
-  function drop(c){var p=players.get(c);if(!p||c===playing)return;try{p.destroy()}catch(e){}players.delete(c);c._primed=false;c.classList.remove('ready','playing','ended');c.querySelector('.yt').innerHTML=''}
+  function drop(c){var p=players.get(c);if(!p||c===playing)return;try{p.destroy()}catch(e){}players.delete(c);c._primed=false;c.classList.remove('ready','playing','ended','loading');c.querySelector('.yt').innerHTML=''}
   function start(c){
     if(c.classList.contains('err'))return;
     var p=players.get(c);
