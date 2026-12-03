@@ -665,7 +665,7 @@ function rcMain(D){
     return fracAt(t);
   }
   var cur={f:0,intro:1,outro:0},smBear=null,bb=null,bb2=null,ggV=0;
-  function bounds(all){var B=new maplibregl.LngLatBounds(COORDS[0],COORDS[0]);COORDS.forEach(function(c){B.extend(c)});if(all)POIS.forEach(function(p){B.extend(p.lat!=null?[p.lon,p.lat]:at(p.f).p)});map.setPadding(pad());var c=map.cameraForBounds(B,{padding:40,pitch:50,bearing:-15});return c}
+  function bounds(all){var B=new maplibregl.LngLatBounds(COORDS[0],COORDS[0]);COORDS.forEach(function(c){B.extend(c)});if(all)POIS.forEach(function(p){B.extend(p.lat!=null?[p.lon,p.lat]:at(p.f).p)});map.setPadding(pad());var c=map.cameraForBounds(B,{padding:40,pitch:50,bearing:-15})||map.cameraForBounds(B,{padding:0,pitch:50,bearing:-15});if(!c||!c.center)c={center:map.getCenter(),zoom:Math.max(9,map.getZoom()-2)};return c}
   function overview(end){if(end){if(!bb2)bb2=bounds(true);return bb2}if(!bb)bb=bounds(false);return bb}
   var PAD=pad(),lastF=-1,lastCam=null,lastTxt='';
   function frame(){
