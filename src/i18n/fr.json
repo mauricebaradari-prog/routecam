@@ -545,5 +545,11 @@
 "Strecke ohne Zeitstempel: die Position ist geschätzt – mit den eingetragenen Pausen": "Trajet sans horodatage : la position est estimée – avec les pauses indiquées",
 "Position mit Pausen geschätzt": "Position estimée avec les pauses",
 "1 Pause · {time}": "1 pause · {time}",
-"Die Anordnung gilt, sobald eine Fahrt offen ist. Ohne Fahrt bleibt die Karte im Vollbild.": "La disposition s'applique dès qu'un trajet est ouvert. Sans trajet, la carte reste en plein écran."
+"Die Anordnung gilt, sobald eine Fahrt offen ist. Ohne Fahrt bleibt die Karte im Vollbild.": "La disposition s'applique dès qu'un trajet est ouvert. Sans trajet, la carte reste en plein écran.",
+"startet genau hier": "commence ici même",
+"startet {m} m vom Ziel": "commence à {m} m de l'arrivée",
+"startet {km} km vom Ziel": "commence à {km} km de l'arrivée",
+"Geht weiter auf der Strecke": "Le trajet continue",
+"Nein, danke": "Non, merci",
+"Weiterschauen": "Continuer"
 }

@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { Play, Pause, Video, Volume2, VolumeX } from 'lucide-react';
 import { useBentoActive, useBentoTileBox } from '@/lib/bento';
+import NextRideCard from '@/components/NextRideCard';
+import { findNextRide } from '@/lib/nextRide';
 import { BentoScrollbar } from '@/components/BentoPicker';
 import { isVideoMuted, setVideoMuted } from '@/lib/videoMute';
 import { useEditorState, NO_ROUTE, type RouteConfig } from '@/hooks/useEditorState';
@@ -150,6 +152,11 @@ export default function Home() {
 
   // ── Same road, other ride: switch perspective at the current position ──
   const activeRoute = state.routes.find(r => r.id === state.activeRouteId);
+  // Ende der Fahrt: geht es auf der Strecke mit einer anderen Fahrt weiter? (nur öffentliche Fahrten)
+  const nextRide = useMemo(() => findNextRide(activeRoute, listedRoutes), [activeRoute, listedRoutes]);
+  const [nextDismissed, setNextDismissed] = useState<string | null>(null);
+  const rideEnded = hasRoute && state.animationProgress >= 1 && !state.isAnimating;
+  const showNextRide = !!nextRide && rideEnded && nextDismissed !== state.activeRouteId;
   // animationProgress = video time; the map needs the position along the route.
   // Synced rides map via GPS timestamps, others linearly (see src/lib/trackSync.ts).
   const sync = useMemo(() => syncMapper(activeRoute), [activeRoute]);
@@ -431,6 +438,13 @@ export default function Home() {
 
         {/* Teaser für die Tracker-App – kommt verzögert herein, wegklickbar (nicht in der Bento-Ansicht: läge über den Kacheln) */}
         {!bentoOn && <TrackerTeaser />}
+        {showNextRide && nextRide && (
+          <NextRideCard
+            next={nextRide}
+            onContinue={() => handlePlayRoute(nextRide.route.id)}
+            onDismiss={() => setNextDismissed(state.activeRouteId)}
+          />
+        )}
         {bentoOn && <BentoScrollbar />}
 
         {/* Animation progress bar overlay */}

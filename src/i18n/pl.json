@@ -545,5 +545,11 @@
 "Strecke ohne Zeitstempel: die Position ist geschätzt – mit den eingetragenen Pausen": "Trasa bez znaczników czasu: pozycja jest szacowana – z wpisanymi postojami",
 "Position mit Pausen geschätzt": "Pozycja szacowana z postojami",
 "1 Pause · {time}": "1 postój · {time}",
-"Die Anordnung gilt, sobald eine Fahrt offen ist. Ohne Fahrt bleibt die Karte im Vollbild.": "Układ działa, gdy otworzysz trasę. Bez trasy mapa zostaje na pełnym ekranie."
+"Die Anordnung gilt, sobald eine Fahrt offen ist. Ohne Fahrt bleibt die Karte im Vollbild.": "Układ działa, gdy otworzysz trasę. Bez trasy mapa zostaje na pełnym ekranie.",
+"startet genau hier": "zaczyna się dokładnie tutaj",
+"startet {m} m vom Ziel": "zaczyna się {m} m od mety",
+"startet {km} km vom Ziel": "zaczyna się {km} km od mety",
+"Geht weiter auf der Strecke": "Trasa biegnie dalej",
+"Nein, danke": "Nie, dziękuję",
+"Weiterschauen": "Oglądaj dalej"
 }
