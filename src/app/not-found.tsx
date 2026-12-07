@@ -7,38 +7,38 @@ import { ArrowRight } from 'lucide-react';
 // /out/404.html gebaut und von Cloudflare für jede unbekannte URL ausgeliefert.
 // Next.js setzt für 404-Antworten automatisch <meta name="robots" content="noindex">.
 export const metadata: Metadata = {
-  title: 'Seite nicht gefunden – routecam',
-  description: 'Diese Seite gibt es nicht oder nicht mehr.',
+  title: 'Page not found – routecam',
+  description: "This page doesn't exist (anymore).",
 };
 
 function Copy() {
   return (
     <>
       <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#CCFF00]">
-        Route nicht gefunden
+        Route not found
       </p>
       <h1 className="font-mono text-7xl font-bold leading-none text-white sm:text-8xl md:text-[108px]">
         404
       </h1>
       <h2 className="text-xl font-semibold leading-snug text-white md:text-2xl">
-        Hier endet die Straße – keine Kurve mehr, nur Klippe.
+        The road ends here – no more bends, just a cliff.
       </h2>
       <p className="max-w-sm text-[15px] leading-relaxed text-white/60">
-        Die Seite, die du suchst, gibt es nicht oder nicht mehr. Dreh um, bevor es zu spät ist.
+        The page you&apos;re looking for doesn&apos;t exist (anymore). Turn back before it&apos;s too late.
       </p>
       <div className="flex flex-wrap items-center gap-5 pt-1">
         <Link
           href="/"
           className="inline-flex items-center gap-2 rounded-full bg-[#CCFF00] px-6 py-3 text-sm font-bold text-black transition hover:brightness-110"
         >
-          Zur Startseite
+          Back to home
           <ArrowRight size={16} strokeWidth={2.5} />
         </Link>
         <Link
           href="/routes/"
           className="text-sm text-white/75 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-white/60"
         >
-          Alle Routen ansehen
+          Browse all routes
         </Link>
       </div>
     </>
