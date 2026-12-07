@@ -5,6 +5,7 @@ import { GripHorizontal, Gauge, Mountain, LocateFixed } from 'lucide-react';
 //  { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { Rnd } from 'react-rnd';
+import { lineAtZoom } from '@/lib/lineLod';
 import { stackRef, stackDragged } from '@/lib/windowStack';
 import { useBentoRect, bentoStyle } from '@/lib/bento';
 import { lockIframes, unlockIframes } from '@/lib/dragGuard';
@@ -721,8 +722,10 @@ export default function GlobeMap({
              }
           }
           
-          // Decimate for performance
-          const step = Math.max(1, Math.floor(fullPts.length / 500));
+          // Detailgrad nach Zoom: weit draußen wenige Punkte, nah dran die volle Linie (lib/lineLod.ts)
+          const zoomNow = mapRef.current.getZoom();
+          const drawPts = lineAtZoom(fullPts, zoomNow);
+          const step = 1;
           const screenPts: string[] = [];
           let lastP: { x: number; y: number } | null = null;
           const pushPt = (p: { x: number; y: number }, arr: string[]) => {
@@ -731,12 +734,8 @@ export default function GlobeMap({
               else arr.push(`L ${p.x},${p.y}`);
               lastP = p;
           };
-          for (let i = 0; i < fullPts.length; i += step) {
-             const p = mapRef.current.project([fullPts[i][0], fullPts[i][1]]);
-             pushPt(p, screenPts);
-          }
-          if (fullPts.length > 0 && (fullPts.length - 1) % step !== 0) {
-             const p = mapRef.current.project([fullPts[fullPts.length - 1][0], fullPts[fullPts.length - 1][1]]);
+          for (let i = 0; i < drawPts.length; i += step) {
+             const p = mapRef.current.project([drawPts[i][0], drawPts[i][1]]);
              pushPt(p, screenPts);
           }
           if (fullSvgPathRef.current) {
@@ -748,8 +747,8 @@ export default function GlobeMap({
           }
 
           const inactiveSegments: string[] = [];
-          // Touch: nur Linien im Sichtfeld (plus Rand) umrechnen
-          const view = IS_COARSE() ? viewWithMargin(mapRef.current) : null;
+          // nur Linien im Sichtfeld (plus Rand) umrechnen – auf allen Geräten
+          const view = viewWithMargin(mapRef.current);
           const segs = clusteredRef.current ? [] : inactiveRouteCoordsRef.current;
           for (let si = 0; si < segs.length; si++) {
             const seg = segs[si];
@@ -757,9 +756,13 @@ export default function GlobeMap({
             if (view && bb && !bboxHits(bb, view)) continue;
             const segPts: string[] = [];
             let lastP: { x: number; y: number } | null = null;
-            for (const c of seg) {
+            const lod = lineAtZoom(seg, zoomNow);
+            for (let ci = 0; ci < lod.length; ci++) {
+              const c = lod[ci];
               if (!mapRef.current) continue;
               const p = mapRef.current.project([c[0], c[1]]);
+              // Schritte unter einem Pixel weglassen (außer dem Endpunkt)
+              if (lastP && ci < lod.length - 1 && Math.abs(p.x - lastP.x) < 1 && Math.abs(p.y - lastP.y) < 1) continue;
               if (!lastP) segPts.push(`M ${p.x},${p.y}`);
               else if (Math.hypot(p.x - lastP.x, p.y - lastP.y) > window.innerWidth / 2) segPts.push(`M ${p.x},${p.y}`);
               else segPts.push(`L ${p.x},${p.y}`);
