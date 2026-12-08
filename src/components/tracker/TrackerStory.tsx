@@ -584,11 +584,14 @@ function Stage({ p, scrollY, vw, vh, loc, onPlay }: { p: number; scrollY: number
 
 // ── Anfangs-Schriftzug, der beim ersten Scrollen in Partikel zerfällt ─────────
 // Die Kontur der Buchstaben wird einmal auf eine Leinwand gezeichnet und in Punkte zerlegt.
-// Beim Scrollen wandert die obere Zeile nach rechts, die untere nach links, beide nach oben;
-// gleichzeitig lösen sich die Punkte – zuerst an der vorderen Kante – und verwehen.
-/** Nach so vielen Fensterhöhen Scrollweg ist der Schriftzug ganz zerfallen. */
+// Beim Scrollen (oder nach Play) bleibt der Schriftzug stehen und löst sich auf: die Punkte
+// ziehen auf leicht gebogenen Bahnen in den Startpunkt, aus dem danach die Route wächst.
+// Die äußeren Punkte starten zuerst, damit alle ungefähr zugleich ankommen.
+/** Nach so vielen Fensterhöhen Scrollweg ist der Schriftzug ganz im Punkt verschwunden. */
 const DISSOLVE_VH = 0.8;
-type Particle = { x: number; y: number; line: number; vx: number; vy: number; delay: number };
+/** Dauer des Flugs eines Punkts (Anteil am Zerfall) */
+const FLY = 0.45;
+type Particle = { x: number; y: number; delay: number; bend: number; neon: boolean };
 
 /** Schrift wie bei „DEIN GPS TRACKER“ setzen und so verkleinern, dass die längste Zeile ins Fenster passt. */
 function setTitleFont(g: CanvasRenderingContext2D, lines: string[], size: number, vw: number) {
@@ -632,14 +635,17 @@ function ParticleTitle({ text, size, scrollY, vw, vh, cy }: { text: string; size
       const data = g.getImageData(0, 0, vw, vh).data;
       const step = vw < 700 ? 2 : 3;
       const pts: Particle[] = [];
+      // weitester Abstand eines Buchstabenpunkts zum Startpunkt (Bildmitte auf Höhe cy)
+      const maxD = Math.hypot(vw / 2, vh) || 1;
       for (let y = 0; y < vh; y += step) for (let x = 0; x < vw; x += step) {
         if (data[(y * vw + x) * 4 + 3] < 110) continue;
-        const line = y < cy ? 0 : 1;
-        const dir = line === 0 ? 1 : -1;
-        // vordere Kante zuerst: oben rechts (wandert nach rechts), unten links (wandert nach links)
-        const lead = line === 0 ? x / vw : 1 - x / vw;
-        pts.push({ x, y, line, vx: dir * (0.4 + Math.random()) + (Math.random() - 0.5) * 0.8, vy: -0.3 - Math.random() * 1.2,
-          delay: 0.55 * (1 - lead) + Math.random() * 0.2 });
+        const far = Math.min(1, Math.hypot(x - vw / 2, y - cy) / (maxD * 0.55));
+        pts.push({ x, y,
+          // außen zuerst los, innen später – so kommen alle etwa gleichzeitig im Punkt an
+          delay: 0.42 * (1 - far) + Math.random() * 0.12,
+          // seitliche Krümmung der Flugbahn (beide Richtungen), damit es nach einem Wirbel aussieht
+          bend: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.22),
+          neon: Math.random() < 0.3 });
       }
       if (!cancelled) setParticles({ pts, key });
     })();
@@ -658,32 +664,36 @@ function ParticleTitle({ text, size, scrollY, vw, vh, cy }: { text: string; size
     g.clearRect(0, 0, vw, vh);
     const q = clamp01(scrollY / (vh * DISSOLVE_VH));
     const lines = text.toUpperCase().split('\n');
-    const shift = (line: number) => (line === 0 ? 1 : -1) * easeIO(q) * vw * 0.35;
+    // Ziel: der Startpunkt in der Bildmitte – aus ihm wird danach die Route
+    const tx0 = vw / 2, ty0 = cy;
 
-    // solange noch nicht gescrollt: die saubere Kontur (wie „DEIN GPS TRACKER“ am Ende)
+    // solange noch nicht gescrollt: die saubere Kontur (wie „DEIN GPS TRACKER“ am Ende), bleibt stehen
     const crisp = 1 - clamp01(q / 0.04);
     if (crisp > 0 || !particles) {
       g.globalAlpha = particles ? crisp : 1;
       const { px, capShift } = setTitleFont(g, lines, size, vw);
       const lh = px * 0.92;
       g.lineWidth = 3; g.strokeStyle = 'rgba(226, 229, 234, 0.16)';
-      lines.forEach((ln, i) => g.strokeText(ln, vw / 2 + shift(i), cy + capShift + (i - (lines.length - 1) / 2) * lh - scrollY));
+      lines.forEach((ln, i) => g.strokeText(ln, vw / 2, cy + capShift + (i - (lines.length - 1) / 2) * lh));
       g.globalAlpha = 1;
     }
     if (!particles || particles.key !== key || q <= 0) return;
 
     const intro = clamp01(q / 0.04);
     for (const pt of particles.pts) {
-      const d = clamp01((q - pt.delay) / 0.35);
-      const e = d * d;
-      const x = pt.x + shift(pt.line) + pt.vx * e * 220;
-      const y = pt.y - scrollY + pt.vy * e * 220;
+      const d = clamp01((q - pt.delay) / FLY);
+      const e = easeIO(d);
+      const dx = tx0 - pt.x, dy = ty0 - pt.y;
+      // gebogene Bahn: senkrecht zur Flugrichtung ausweichen, am Start und Ziel ohne Versatz
+      const arc = Math.sin(Math.PI * e) * pt.bend;
+      const x = pt.x + dx * e - dy * arc;
+      const y = pt.y + dy * e + dx * arc;
       if (y < -10 || y > vh + 10 || x < -10 || x > vw + 10) continue;
-      // fest im Schriftzug leise, beim Loslösen kurz heller, dann verweht
-      const a = intro * (d <= 0 ? 0.16 : (0.16 + 0.5 * Math.sin(Math.PI * Math.min(1, d * 1.4))) * (1 - d));
+      // fest im Schriftzug leise, im Flug heller, kurz vor dem Punkt verschluckt
+      const a = intro * (d <= 0 ? 0.16 : (0.16 + 0.64 * Math.sin(Math.PI * Math.min(1, d * 0.6 + 0.1))) * (1 - clamp01((d - 0.82) / 0.18)));
       if (a <= 0.004) continue;
-      g.fillStyle = d > 0.05 && pt.delay % 0.1 < 0.012 ? `rgba(204,255,0,${a})` : `rgba(226,229,234,${a})`;
-      const r = d > 0 ? 1.6 : 1.3;
+      g.fillStyle = (pt.neon && d > 0.15) || d > 0.7 ? `rgba(204,255,0,${a})` : `rgba(226,229,234,${a})`;
+      const r = d > 0 ? 1.7 : 1.3;
       g.fillRect(x, y, r, r);
     }
   }, [scrollY, vw, vh, size, text, particles, key, cy]);
