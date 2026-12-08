@@ -42,7 +42,9 @@ const STORY_VH = 500;
 // ── Zeitplan (Anteil am Scrollweg) ────────────────────────────────────────────
 const P = {
   hintOut: [0.004, 0.035],
-  route: [0.01, 0.6],
+  /** Schriftzug zerfällt und zieht in den Startpunkt – erst danach beginnt die Route */
+  dissolve: [0.003, 0.09],
+  route: [0.09, 0.6],
   cam: [0.6, 0.76],
   outline: [0.62, 0.72],
   outlineFade: [0.72, 0.84],
@@ -64,15 +66,15 @@ type CardDef = {
   Icon: React.ComponentType<{ size?: number; strokeWidth?: number; color?: string }>;
 };
 const CARDS: CardDef[] = [
-  { key: 'gps', side: -1, row: 0, enter: [0.005, 0.05], fly: [0.86, 0.94], target: 'pill', part: 'pill', extraPart: 'tileGps', label: 'GPS-Status', Icon: SatelliteDish },
-  { key: 'speed', side: 1, row: 0, enter: [0.02, 0.07], fly: [0.84, 0.92], target: 'tileSpeed', part: 'tileSpeed', label: 'Tempo', Icon: Gauge },
-  { key: 'dist', side: -1, row: 1, enter: [0.07, 0.12], fly: [0.82, 0.9], target: 'tileDist', part: 'tileDist', label: 'Distanz', Icon: Route },
-  { key: 'time', side: 1, row: 1, enter: [0.09, 0.14], fly: [0.78, 0.86], target: 'timer', part: 'timer', label: 'Laufzeit', Icon: Timer },
-  { key: 'gpsTime', side: -1, row: 2, enter: [0.14, 0.19], fly: [0.8, 0.88], target: 'gpsTime', part: 'gpsTime', label: 'GPS-Zeit', Icon: Satellite },
-  { key: 'ele', side: 1, row: 2, enter: [0.16, 0.21], fly: [0.8, 0.88], target: 'profile', part: 'profile', label: 'Höhe', Icon: Mountain },
+  { key: 'gps', side: -1, row: 0, enter: [0.09, 0.121], fly: [0.86, 0.94], target: 'pill', part: 'pill', extraPart: 'tileGps', label: 'GPS-Status', Icon: SatelliteDish },
+  { key: 'speed', side: 1, row: 0, enter: [0.1, 0.134], fly: [0.84, 0.92], target: 'tileSpeed', part: 'tileSpeed', label: 'Tempo', Icon: Gauge },
+  { key: 'dist', side: -1, row: 1, enter: [0.134, 0.168], fly: [0.82, 0.9], target: 'tileDist', part: 'tileDist', label: 'Distanz', Icon: Route },
+  { key: 'time', side: 1, row: 1, enter: [0.148, 0.182], fly: [0.78, 0.86], target: 'timer', part: 'timer', label: 'Laufzeit', Icon: Timer },
+  { key: 'gpsTime', side: -1, row: 2, enter: [0.182, 0.216], fly: [0.8, 0.88], target: 'gpsTime', part: 'gpsTime', label: 'GPS-Zeit', Icon: Satellite },
+  { key: 'ele', side: 1, row: 2, enter: [0.195, 0.229], fly: [0.8, 0.88], target: 'profile', part: 'profile', label: 'Höhe', Icon: Mountain },
 ];
 // Schärfe: jede Karte kommt unscharf; scharf wird sie, wenn die nächste Welle kommt
-const SHARPEN: Record<number, [number, number]> = { 0: [0.07, 0.13], 1: [0.14, 0.2], 2: [0.21, 0.27] };
+const SHARPEN: Record<number, [number, number]> = { 0: [0.134, 0.175], 1: [0.182, 0.222], 2: [0.229, 0.27] };
 
 // ── kleine Helfer ────────────────────────────────────────────────────────────
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -254,7 +256,7 @@ export default function TrackerStory() {
           <span className="mt-1 text-[11px] text-white/45">{tx('Nur für Android')}</span>
         </div>
 
-        {st && <Stage p={st.p} scrollY={Math.min(st.y, st.max)} vw={st.vw} vh={st.vh} loc={loc} onPlay={play} />}
+        {st && <Stage p={st.p} vw={st.vw} vh={st.vh} loc={loc} onPlay={play} />}
         {st && sideRoomPx(st.vw, st.vh) >= SIDE_MIN_PX && <SideInfo p={st.p} vw={st.vw} vh={st.vh} />}
 
         {/* dauerhafter dunkler Schein vom Fensterrand nach innen */}
@@ -321,7 +323,7 @@ function SideInfo({ p, vw, vh }: { p: number; vw: number; vh: number }) {
   );
 }
 
-function Stage({ p, scrollY, vw, vh, loc, onPlay }: { p: number; scrollY: number; vw: number; vh: number; loc: string; onPlay: () => void }) {
+function Stage({ p, vw, vh, loc, onPlay }: { p: number; vw: number; vh: number; loc: string; onPlay: () => void }) {
   // Maßstab: Handy (mit Rand) passt ins Fenster
   const { s, ox, oy } = geom(vw, vh);
   const sideRoom = (vw / s - SCREEN_W) / 2 - BEZEL;
@@ -354,7 +356,7 @@ function Stage({ p, scrollY, vw, vh, loc, onPlay }: { p: number; scrollY: number
   const [hx, hy] = T(head.x, head.y);
   const coreW = lerp(6, 4.2, cam);
   // am Anfang groß mit Play-Symbol (antippen = abspielen), schrumpft mit dem ersten Scrollen
-  const startBig = 1 - easeIO(seg(p, [0.004, 0.05]));
+  const startBig = 1 - easeIO(seg(p, [0.004, P.dissolve[1]]));
   const dotR = lerp(11, 7.6, cam) + 19 * startBig;
 
   // ── Handy + Screen ──
@@ -411,12 +413,13 @@ function Stage({ p, scrollY, vw, vh, loc, onPlay }: { p: number; scrollY: number
     color: 'transparent', WebkitTextStroke: '3px rgba(226, 229, 234, 0.16)', fontFamily: 'var(--font-geist-sans), system-ui, sans-serif',
   };
   // Anfang: dieselbe große Kontur-Schrift, sie scrollt mit dem ersten Scrollen nach oben weg
-  const startVisible = scrollY < vh * DISSOLVE_VH;
+  const dissolveQ = seg(p, P.dissolve);
+  const startVisible = dissolveQ < 1;
 
   return (
     <>
       <h1 className="sr-only">{tx('Starte dein\nAbenteuer')}</h1>
-      {startVisible && <ParticleTitle text={tx('Starte dein\nAbenteuer')} size={titleSize} scrollY={scrollY} vw={vw} vh={vh} cy={oy + START_Y * s} />}
+      {startVisible && <ParticleTitle text={tx('Starte dein\nAbenteuer')} size={titleSize} q={dissolveQ} vw={vw} vh={vh} cy={oy + START_Y * s} />}
       <div aria-hidden className="absolute left-0 w-full text-center m-0 pointer-events-none select-none" style={{
         ...bigTitle, top: '50%', opacity: titleIn,
         transform: `translate(calc(${-DEPTH.far}px * var(--mx, 0) * var(--pk, 0)), calc(-50% + ${(1 - titleIn) * 40}px - ${DEPTH.far * 0.7}px * var(--my, 0) * var(--pk, 0)))`,
@@ -587,8 +590,6 @@ function Stage({ p, scrollY, vw, vh, loc, onPlay }: { p: number; scrollY: number
 // Beim Scrollen (oder nach Play) bleibt der Schriftzug stehen und löst sich auf: die Punkte
 // ziehen auf leicht gebogenen Bahnen in den Startpunkt, aus dem danach die Route wächst.
 // Die äußeren Punkte starten zuerst, damit alle ungefähr zugleich ankommen.
-/** Nach so vielen Fensterhöhen Scrollweg ist der Schriftzug ganz im Punkt verschwunden. */
-const DISSOLVE_VH = 0.8;
 /** Dauer des Flugs eines Punkts (Anteil am Zerfall) */
 const FLY = 0.45;
 type Particle = { x: number; y: number; delay: number; bend: number; neon: boolean };
@@ -612,7 +613,8 @@ function setTitleFont(g: CanvasRenderingContext2D, lines: string[], size: number
 }
 
 /** cy = Höhe (px), auf der die Lücke zwischen den beiden Zeilen liegt – dort sitzt der Startpunkt. */
-function ParticleTitle({ text, size, scrollY, vw, vh, cy }: { text: string; size: number; scrollY: number; vw: number; vh: number; cy: number }) {
+/** q = Fortschritt des Zerfalls (0 = Schriftzug, 1 = alle Punkte im Startpunkt). */
+function ParticleTitle({ text, size, q, vw, vh, cy }: { text: string; size: number; q: number; vw: number; vh: number; cy: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [particles, setParticles] = useState<{ pts: Particle[]; key: string } | null>(null);
   const key = `${text}|${Math.round(size)}|${vw}|${vh}|${Math.round(cy)}`;
@@ -662,7 +664,6 @@ function ParticleTitle({ text, size, scrollY, vw, vh, cy }: { text: string; size
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, vw, vh);
-    const q = clamp01(scrollY / (vh * DISSOLVE_VH));
     const lines = text.toUpperCase().split('\n');
     // Ziel: der Startpunkt in der Bildmitte – aus ihm wird danach die Route
     const tx0 = vw / 2, ty0 = cy;
@@ -696,7 +697,7 @@ function ParticleTitle({ text, size, scrollY, vw, vh, cy }: { text: string; size
       const r = d > 0 ? 1.7 : 1.3;
       g.fillRect(x, y, r, r);
     }
-  }, [scrollY, vw, vh, size, text, particles, key, cy]);
+  }, [q, vw, vh, size, text, particles, key, cy]);
 
   return <canvas ref={canvas} aria-hidden className="absolute left-0 top-0 pointer-events-none" style={{ width: vw, height: vh }} />;
 }
