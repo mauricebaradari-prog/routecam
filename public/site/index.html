@@ -15,15 +15,15 @@
 <meta property="og:url" content="https://routecam.app/site/">
 <meta property="og:title" content="RouteCam – Your ride. In 3D.">
 <meta property="og:description" content="Turn your ride videos into interactive 3D journeys: video, GPS route on a 3D globe, elevation and speed, perfectly in sync. Free, right in your browser.">
-<meta property="og:image" content="https://routecam.app/og-image.jpg">
+<meta property="og:image" content="https://routecam.app/site/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="RouteCam: ride video and 3D route in sync">
+<meta property="og:image:alt" content="RouteCam: a motorcycle ride on a coastal road, headline routecam.app">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RouteCam – Your ride. In 3D.">
 <meta name="twitter:description" content="Turn your ride videos into interactive 3D journeys: video, GPS route on a 3D globe, elevation and speed, perfectly in sync. Free, right in your browser.">
-<meta name="twitter:image" content="https://routecam.app/og-image.jpg">
+<meta name="twitter:image" content="https://routecam.app/site/og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://routecam.app/#org", "name": "RouteCam", "url": "https://routecam.app/", "logo": "https://routecam.app/logo.svg"}, {"@type": "WebSite", "@id": "https://routecam.app/#website", "name": "RouteCam", "url": "https://routecam.app/", "publisher": {"@id": "https://routecam.app/#org"}, "inLanguage": "en"}, {"@type": "WebPage", "@id": "https://routecam.app/site/#page", "url": "https://routecam.app/site/", "name": "RouteCam – Your ride. In 3D.", "description": "Turn your ride videos into interactive 3D journeys: video, GPS route on a 3D globe, elevation and speed, perfectly in sync. Free, right in your browser.", "isPartOf": {"@id": "https://routecam.app/#website"}, "inLanguage": "en", "primaryImageOfPage": "https://routecam.app/og-image.jpg"}, {"@type": "WebApplication", "name": "RouteCam", "url": "https://routecam.app/", "applicationCategory": "TravelApplication", "operatingSystem": "Web browser", "description": "Turn your ride videos into interactive 3D journeys: video, GPS route on a 3D globe, elevation and speed, perfectly in sync. Free, right in your browser.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@id": "https://routecam.app/#org"}}, {"@type": "MobileApplication", "name": "RouteCam Tracker", "url": "https://routecam.app/tracker", "applicationCategory": "TravelApplication", "operatingSystem": "Android", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@id": "https://routecam.app/#org"}}]}</script>
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Geist";src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}</style>
@@ -129,6 +129,10 @@ html .feat-grid > .reveal,html .reveal{transition-property:opacity,transform}
 /* Video-Fenster oben links (Platzhalter, Filmstreifen läuft) */
 .ride-vid{position:absolute;left:clamp(16px,3vw,40px);top:96px;width:340px;z-index:5;pointer-events:none;opacity:0;transform:translateX(-40px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);padding:10px 12px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(17,17,17,.7),rgba(17,17,17,.5));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
 .ride-vid.on{opacity:1;transform:none}
+/* Scroll-Fahrt: Boxen deckend, ohne Unschärfe; Punkt vollflächig ohne Glow */
+.ride-vid,.ride-side .rw{background:#111;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ride-vid .rv-play{backdrop-filter:none;-webkit-backdrop-filter:none}
+#rideMap .rc-pin{box-shadow:none;transition:none}
 .rv-film{position:relative;display:grid;grid-template-columns:18px 1fr 18px;background:#050505;border-radius:6px;overflow:hidden;aspect-ratio:16/9}
 .rv-perf{background:#050505;position:relative;overflow:hidden}
 .rv-perf::before{content:"";position:absolute;left:4px;right:4px;top:-16px;bottom:-16px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 8px,transparent 8px 16px);border-radius:2px;transform:translateY(var(--rvY,0px))}
@@ -640,9 +644,6 @@ button{font-family:inherit}
   .ride-side .rw-gauge{grid-column:2;grid-row:1;height:128px;box-sizing:border-box;padding:8px 10px}
   .ride-side .rw-elev{grid-column:1/-1;grid-row:2;padding:8px 12px 10px}
   .ride-side .rw-cmt{display:none}
-  /* Unschärfe über der 3D-Karte kostet auf dem Handy viel Leistung */
-  .ride-vid,.ride-side .rw,.ride-vid .rv-play{backdrop-filter:none;-webkit-backdrop-filter:none}
-  .ride-vid,.ride-side .rw{background:rgba(17,17,17,.88)}
   .ride-side .gg-head{margin-bottom:2px}
   .ride-side .gg-row{grid-template-columns:1fr}
   .ride-side .gg-stat{display:none}
@@ -1382,7 +1383,7 @@ function rcRideInit(){
   var SAMPLES=[[0,0],[1.7,0],[3.7,0],[5.7,0],[7.7,0.00021],[9.7,0.00132],[11.7,0.0036],[13.7,0.00688],[15.7,0.0101],[17.7,0.01333],[19.7,0.01682],[21.7,0.02095],[23.7,0.02587],[25.7,0.03148],[27.7,0.03708],[29.7,0.04206],[31.7,0.04671],[33.7,0.05158],[35.7,0.05655],[37.7,0.06184],[39.7,0.06719],[41.7,0.07216],[43.7,0.0766],[45.7,0.0811],[47.7,0.08597],[49.7,0.09157],[51.7,0.09707],[53.7,0.10221],[55.7,0.10681],[57.7,0.11168],[59.7,0.1166],[61.7,0.1213],[63.7,0.12612],[65.7,0.13167],[67.7,0.13691],[69.7,0.14188],[71.7,0.14643],[73.7,0.15061],[75.7,0.15527],[77.7,0.16077],[79.7,0.16675],[81.7,0.17278],[83.7,0.17891],[85.7,0.18442],[87.7,0.18949],[89.7,0.19484],[91.7,0.20039],[93.7,0.20542],[95.7,0.21028],[97.7,0.21547],[99.7,0.22113],[101.7,0.22764],[103.7,0.23472],[105.7,0.24128],[107.7,0.24763],[109.7,0.25377],[111.7,0.26022],[113.7,0.26641],[115.7,0.27239],[117.7,0.27779],[119.7,0.28292],[121.7,0.28784],[123.7,0.29255],[125.7,0.2972],[127.7,0.3018],[129.7,0.30567],[131.7,0.30916],[133.7,0.31297],[135.7,0.31667],[137.7,0.31995],[139.7,0.32259],[141.7,0.32413],[143.7,0.32556],[145.7,0.32741],[147.7,0.32952],[149.7,0.33148],[151.7,0.33344],[153.7,0.3354],[155.7,0.33767],[157.7,0.34026],[159.7,0.34333],[161.7,0.34677],[163.7,0.35084],[165.7,0.35555],[167.7,0.35947],[169.7,0.36269],[171.7,0.36566],[173.7,0.36984],[175.7,0.37491],[177.7,0.38063],[179.7,0.38645],[181.7,0.39195],[183.7,0.39729],[185.7,0.40285],[187.7,0.40898],[189.7,0.41565],[191.7,0.42231],[193.7,0.42909],[195.7,0.43591],[197.7,0.44263],[199.7,0.44924],[201.7,0.45601],[203.7,0.46337],[205.7,0.47035],[207.7,0.4768],[209.7,0.48262],[211.7,0.48712],[213.7,0.49124],[215.7,0.49579],[217.7,0.5013],[219.7,0.50764],[221.7,0.51457],[223.7,0.52172],[225.7,0.52896],[227.7,0.53552],[229.7,0.5415],[231.7,0.54769],[233.7,0.5543],[235.7,0.56092],[237.7,0.56763],[239.7,0.57409],[241.7,0.5806],[243.7,0.58673],[245.7,0.59271],[247.7,0.59853],[249.7,0.60424],[251.7,0.61017],[253.7,0.6162],[255.7,0.62239],[257.7,0.62852],[259.7,0.63493],[261.7,0.64096],[263.7,0.64672],[265.7,0.65212],[267.7,0.65804],[269.7,0.66429],[271.7,0.67026],[273.7,0.67629],[275.7,0.68248],[277.7,0.68873],[279.7,0.69545],[281.7,0.70264],[283.7,0.70983],[285.7,0.71676],[287.7,0.72348],[289.7,0.73036],[291.7,0.73703],[293.7,0.74337],[295.7,0.74988],[297.7,0.75639],[299.7,0.76279],[301.7,0.76887],[303.7,0.7749],[305.7,0.78141],[307.7,0.78786],[309.7,0.79384],[311.7,0.79929],[313.7,0.8049],[315.7,0.81019],[317.7,0.81548],[319.7,0.82072],[321.7,0.82585],[323.7,0.83071],[325.7,0.836],[327.7,0.84087],[329.7,0.84584],[331.7,0.85119],[333.7,0.85685],[335.7,0.86256],[337.7,0.86785],[339.7,0.87304],[341.7,0.87833],[343.7,0.8833],[345.7,0.88822],[347.7,0.89319],[349.7,0.89801],[351.7,0.90266],[353.7,0.90705],[355.7,0.91118],[357.7,0.91504],[359.7,0.91853],[361.7,0.92149],[363.7,0.92446],[365.7,0.92726],[367.7,0.93049],[369.7,0.93345],[371.7,0.93652],[373.7,0.9398],[375.7,0.94308],[377.7,0.94668],[379.7,0.95038],[381.7,0.95424],[383.7,0.95895],[385.7,0.96313],[387.7,0.96694],[389.7,0.97032],[391.7,0.97365],[393.7,0.97693],[395.7,0.98053],[397.7,0.98439],[399.7,0.98841],[401.7,0.9918],[403.7,0.9945],[405.7,0.99651],[407.7,0.99794],[409.7,0.99894],[411.7,0.99942],[413.7,0.99952],[415.7,0.99963],[417.7,0.99979],[419.7,0.99989],[421.7,0.99995],[423.7,1],[447,1]]; /* Videosekunde -> Streckenanteil (GPS-Sync von Route 18) */
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Smartphone: leichtere Karte (weniger Pixel, gröberes Gelände, keine Gebäude), Desktop unverändert */
-  var lite=matchMedia('(max-width:767px)').matches,FP=lite?60:66;
+  var lite=matchMedia('(max-width:767px)').matches,FP=lite?52:66,flat=/[?&]flat\b/.test(location.search);
   /* Zeitplan über den Scrollweg (0…1) */
   var PH={hero:[0,.08],fly:[0,.22],ride:[.22,.86],out:[.86,1]};
   function seg(p,a){return Math.max(0,Math.min(1,(p-a[0])/(a[1]-a[0])))}
@@ -1397,7 +1398,7 @@ function rcRideInit(){
   function fracAt(sec){for(var i=1;i<SAMPLES.length;i++){if(SAMPLES[i][0]>=sec){var a=SAMPLES[i-1],b=SAMPLES[i];return a[1]+(b[1]-a[1])*((sec-a[0])/((b[0]-a[0])||1))}}return 1}
 
   var map=new maplibregl.Map({container:'rideMap',interactive:false,attributionControl:{compact:true},
-    pixelRatio:lite?Math.min(window.devicePixelRatio||1,1.5):undefined,fadeDuration:lite?0:300,
+    pixelRatio:lite?Math.min(window.devicePixelRatio||1,1.25):undefined,
     style:{version:8,
       sources:{
         dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:lite?12:14,attribution:'Terrain: Mapzen / AWS Open Data'},
@@ -1418,19 +1419,23 @@ function rcRideInit(){
         {id:'peaks',type:'symbol',source:'omt','source-layer':'mountain_peak',minzoom:9,filter:['has','ele'],layout:{'text-field':['case',['has','name'],['concat','▲ ',['get','name'],'  ',['to-string',['get','ele']],' m'],['concat','▲ ',['to-string',['get','ele']],' m']],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,-1],'text-anchor':'bottom'},paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.75)','text-halo-width':1.4,'text-opacity':0,'text-opacity-transition':{duration:0}}},
         /* Ortsnamen */
         {id:'places',type:'symbol',source:'omt','source-layer':'place',minzoom:9,filter:['in',['get','class'],['literal',['city','town','village','hamlet']]],layout:{'text-field':['coalesce',['get','name:de'],['get','name_int'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],9,12,13,14,16,15],'text-letter-spacing':.08,'text-transform':'uppercase','text-padding':4},paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':2,'text-opacity':0,'text-opacity-transition':{duration:0}}}
-      ].filter(function(l){return !(lite&&l.id==='buildings')})},
+      ].filter(function(l){return !(lite&&l.source==='omt')})},
     center:[-5.972,31.452],zoom:13.6,pitch:62,maxPitch:80});
   var pin,ready=false;
   /* Route sofort nach dem Laden des Stils anlegen, nicht erst wenn alle Kacheln da sind */
   map.on('style.load',function(){
-    try{map.setTerrain({source:'dem',exaggeration:1.4})}catch(e){}
+    if(!flat){try{map.setTerrain({source:'dem',exaggeration:1.4})}catch(e){}}
+    if(lite&&map.setSourceTileLodParams){try{map.setSourceTileLodParams(3,2)}catch(e){}}
     map.addSource('full',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:COORDS}}});
     map.addSource('done',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[COORDS[0],COORDS[0]]}}});
     map.addLayer({id:'full',type:'line',source:'full',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'rgba(204,255,0,.45)','line-width':4}});
-    map.addLayer({id:'glow',type:'line',source:'done',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#CCFF00','line-width':16,'line-blur':10,'line-opacity':.7}});
     map.addLayer({id:'done',type:'line',source:'done',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#CCFF00','line-width':5}});
-    buildCm();
-    var d=document.createElement('div');d.className='rc-pin';pin=new maplibregl.Marker({element:d}).setLngLat(COORDS[0]).addTo(map);
+    var d=document.createElement('div');d.className='rc-pin';
+    if(lite){
+      /* Smartphone: eigener Punkt statt Marker. Marker lesen auf 3D-Gelände laufend Pixel aus der Grafikkarte zurück (readPixels), das bremst stark */
+      d.className+=' maplibregl-marker';d.style.opacity=0;map.getCanvasContainer().appendChild(d);
+      pin={_p:COORDS[0],setLngLat:function(q){this._p=q;return this},getElement:function(){return d},place:function(){var q=map.project(this._p);d.style.transform='translate(-50%,-50%) translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px)'}};
+    }else{buildCm();pin=new maplibregl.Marker({element:d}).setLngLat(COORDS[0]).addTo(map)}
     ready=true;dirty=true;
   });
 
@@ -1452,7 +1457,7 @@ function rcRideInit(){
   function buildCm(){CMTS.forEach(function(c){var d=document.createElement('div');d.className='rc-cm';d.innerHTML='<span class="av" style="'+avc(c[1])+'">'+c[1][0]+'</span><span class="bub">'+c[2]+'</span>';d.classList.add('hide');cmMarkers.push(new maplibregl.Marker({element:d,anchor:'left'}).setLngLat(at(fracAt(c[0])).p).addTo(map))})}
   var track=document.getElementById('rideTrack'),hero=document.getElementById('rideHero'),stepsEl=document.getElementById('rideSteps');
   var stEls=[].slice.call(document.querySelectorAll('.rs'));
-  var target=0,cur=0,smBear=null,lastP=-1,dirty=true,labOp=-1,lineQ=-1;
+  var target=0,cur=0,smBear=null,lastP=-1,dirty=true,labOp=-1,lineQ=-1,lineT=0;
   /* Kamera nur bewegen, wenn sich die Scrollposition ändert (ruhende Karte = Ortsnamen bleiben stehen) */
   function readScroll(){var r=track.getBoundingClientRect(),max=track.offsetHeight-innerHeight;target=Math.max(0,Math.min(1,-r.top/max))}
   addEventListener('scroll',readScroll,{passive:true});addEventListener('resize',function(){dirty=true;readScroll()});readScroll();
@@ -1464,7 +1469,7 @@ function rcRideInit(){
     var p=cur;
     /* Overlays */
     var ho=1-seg(p,PH.hero);hero.style.opacity=ho;hero.style.transform='translateY('+(-60*(1-ho))+'px)';
-    if(ready){var lo=Math.round(Math.min(1,Math.max(0,(1-ho)*1.6))*20)/20;if(lo!==labOp){labOp=lo;map.setPaintProperty('places','text-opacity',lo);map.setPaintProperty('peaks','text-opacity',lo);}}
+    if(ready&&!lite){var lo=Math.round(Math.min(1,Math.max(0,(1-ho)*1.6))*20)/20;if(lo!==labOp){labOp=lo;map.setPaintProperty('places','text-opacity',lo);map.setPaintProperty('peaks','text-opacity',lo);}}
     stepsEl.classList.toggle('on',p>.04);
     var act=p<PH.ride[0]+.08?0:p<PH.out[0]?1:2;
     var ranges=[[0,PH.ride[0]+.08],[PH.ride[0]+.08,PH.out[0]],[PH.out[0],1]];
@@ -1472,11 +1477,12 @@ function rcRideInit(){
     if(!ready)return;
     /* Fahrt: Streckenanteil über die Zeit (echtes Tempo der Fahrt) */
     var rp=seg(p,PH.ride),sec=rp*447,f=fracAt(sec),pt=at(f);
-    /* Smartphone: Linie nur in kleinen Schritten neu aufbauen (jede Änderung zeichnet das Gelände neu) */
-    var lq=lite?Math.round(f*800):f;
-    if(lq!==lineQ){lineQ=lq;var ln=COORDS.slice(0,pt.i);ln.push(pt.p);
+    /* Smartphone: jede Änderung der Linie verwirft alle Gelände-Texturen (freeRtt) und zeichnet die ganze Karte neu.
+       Deshalb zieht die Linie dort nur nach, wenn das Scrollen steht, sonst höchstens alle 700 ms */
+    var nowT=performance.now(),lq=f;if(lite)lq=(cur===target||nowT-lineT>700)?Math.round(f*400):lineQ;
+    if(lq!==lineQ){lineQ=lq;lineT=nowT;var ln=COORDS.slice(0,pt.i);ln.push(pt.p);
     map.getSource('done').setData({type:'Feature',geometry:{type:'LineString',coordinates:ln.length>1?ln:[COORDS[0],COORDS[0]]}});}
-    pin.setLngLat(pt.p);pin.getElement().style.opacity=Math.min(1,Math.max(0,(p-.1)/.06));
+    pin.setLngLat(pt.p);pin.getElement().style.opacity=p>.1?1:0;
     var ahead=at(f+.035).p,b=brg(pt.p,ahead);
     if(smBear===null)smBear=b;var db=b-smBear;while(db>180)db-=360;while(db<-180)db+=360;smBear+=db*.08;
     /* Kamera */
@@ -1494,7 +1500,7 @@ function rcRideInit(){
       cam={center:[lerp(pt.p[0],c2.lng,out),lerp(pt.p[1],c2.lat,out)],zoom:lerp(15.6,Math.min(bb.zoom,15),out),pitch:lerp(FP,55,out),bearing:smBear-40*out};
     }
     if(p<PH.out[0])bb=null;
-    map.jumpTo(cam);
+    map.jumpTo(cam);if(lite)pin.place();
     /* Widgets nacheinander einblenden (während der Fahrt) */
     var inRide=p<PH.out[0]+.06;
     gg.classList.toggle('on',p>.26&&inRide);rv.classList.toggle('on',p>.26&&inRide);rv.style.setProperty('--rvY',((p*6000)%16).toFixed(2)+'px');ge.classList.toggle('on',p>.31&&inRide);gc.classList.toggle('on',p>.36&&inRide);
