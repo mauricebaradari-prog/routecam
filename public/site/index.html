@@ -613,6 +613,8 @@ button{font-family:inherit}
   .head h2{font-size:clamp(26px,7.4vw,32px)}
   .stage{height:72svh;min-height:480px;max-height:640px;margin-top:28px}
   .stage-cap{bottom:16px;gap:16px}
+  .stage-video.small{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 80%,transparent 100%)}
+  .stage:has(.stage-video.small) .ph{background:#0c0c0c}
   .stage-cap p{font-size:15.5px;min-height:4.4em}
   /* Ablauf-Reiter: nur Icons, der aktive zeigt zusätzlich seinen Namen */
   .seg{display:inline-flex;width:auto;max-width:100%;overflow:visible;gap:4px}
@@ -638,6 +640,9 @@ button{font-family:inherit}
   .ride-side .rw-gauge{grid-column:2;grid-row:1;height:128px;box-sizing:border-box;padding:8px 10px}
   .ride-side .rw-elev{grid-column:1/-1;grid-row:2;padding:8px 12px 10px}
   .ride-side .rw-cmt{display:none}
+  /* Unschärfe über der 3D-Karte kostet auf dem Handy viel Leistung */
+  .ride-vid,.ride-side .rw,.ride-vid .rv-play{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .ride-vid,.ride-side .rw{background:rgba(17,17,17,.88)}
   .ride-side .gg-head{margin-bottom:2px}
   .ride-side .gg-row{grid-template-columns:1fr}
   .ride-side .gg-stat{display:none}
@@ -794,8 +799,8 @@ button{font-family:inherit}
         <div class="seg glass" role="tablist" aria-label="Choose a step">
           <button role="tab" aria-selected="true" data-label="Video · Tracker" data-src="media/tracker.mp4" data-text="Start the RouteCam Tracker app. It records your GPS track, even with the screen locked."><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg><span class="seg-tx">Tracker</span></button>
           <button role="tab" aria-selected="false" data-label="Video · Record" data-src="media/record.mp4" data-text="Ride off and film with your action cam. Briefly film the GPS clock in the app at the start, and everything lines up to the second later."><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><span class="seg-tx">Record</span></button>
-          <button role="tab" aria-selected="false" data-label="Video · Sync" data-src="media/sync.mp4" data-shift="52" data-text="Video and GPS track come together. RouteCam lays them on top of each other, second by second."><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span class="seg-tx">Sync</span></button>
-          <button role="tab" aria-selected="false" data-label="Video · Watch" data-src="media/watch.mp4" data-text="Video, 3D globe and elevation profile run in lockstep. Whoever watches rides along in 3D."><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg><span class="seg-tx">Watch</span></button>
+          <button role="tab" aria-selected="false" data-label="Video · Sync" data-src="media/sync.mp4" data-shift="52" data-mh="60" data-mx="50" data-text="Video and GPS track come together. RouteCam lays them on top of each other, second by second."><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span class="seg-tx">Sync</span></button>
+          <button role="tab" aria-selected="false" data-label="Video · Watch" data-src="media/watch.mp4" data-mh="56" data-mx="8" data-text="Video, 3D globe and elevation profile run in lockstep. Whoever watches rides along in 3D."><svg class="seg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg><span class="seg-tx">Watch</span></button>
         </div>
       </div>
     </div>
@@ -1111,16 +1116,22 @@ button{font-family:inherit}
     seg.forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');
     document.getElementById('stageText').textContent=b.dataset.text;
     document.getElementById('stageLabel').textContent=b.dataset.label;
-    showStageVideo(b.dataset.src,b.dataset.shift);
+    showStageVideo(b.dataset.src,b.dataset.shift,b.dataset.mh,b.dataset.mx);
   })});
-  function showStageVideo(src,shift){
+  var stageMq=matchMedia('(max-width:767px)'),stageArgs=null;
+  function showStageVideo(src,shift,mh,mx){
     var v=document.getElementById('stageVideo');if(!v)return;
-    v.style.top=shift?'-'+shift+'%':'0';v.style.height=shift?'calc(100% + '+shift+'%)':'100%';
+    stageArgs=[src,shift,mh,mx];
+    /* Smartphone: Bildschirmaufnahmen kleiner zeigen (oben, mehr vom Bild sichtbar) */
+    if(mh&&stageMq.matches){v.style.top='5%';v.style.height=mh+'%';v.style.objectPosition=(mx||50)+'% 50%';v.classList.add('small')}
+    else{v.classList.remove('small');v.style.objectPosition='';
+    v.style.top=shift?'-'+shift+'%':'0';v.style.height=shift?'calc(100% + '+shift+'%)':'100%';}
     if(src&&v.getAttribute('src')!==src){v.setAttribute('src',src);v.load();}
     v.classList.toggle('on',!!src);
     if(src&&!reduce){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause();
   }
   showStageVideo(document.querySelector('.seg button[aria-selected="true"]').dataset.src);
+  if(stageMq.addEventListener)stageMq.addEventListener('change',function(){if(stageArgs)showStageVideo.apply(null,stageArgs)});
 
   /* Schrittkarten: Outline zeichnet sich im Uhrzeigersinn, danach nächster Schritt */
   function rail(el){var p=el.parentNode;if(!p||p.scrollWidth<=p.clientWidth+4)return;var pl=parseFloat(getComputedStyle(p).paddingLeft)||0;p.scrollTo({left:Math.max(0,el.offsetLeft-p.offsetLeft-pl),behavior:reduce?'auto':'smooth'})}
@@ -1370,6 +1381,8 @@ function rcRideInit(){
   var COORDS=[[-5.973916,31.447692],[-5.973444,31.447751],[-5.973204,31.447857],[-5.972653,31.448899],[-5.972366,31.449145],[-5.971976,31.449238],[-5.970813,31.449273],[-5.970363,31.449453],[-5.970083,31.449893],[-5.969984,31.45051],[-5.969295,31.451044],[-5.969085,31.452242],[-5.969301,31.452617],[-5.970804,31.453454],[-5.972224,31.453685],[-5.974692,31.455651],[-5.975223,31.456237],[-5.975274,31.457252],[-5.97553,31.457427],[-5.976129,31.4576],[-5.976229,31.457729],[-5.976213,31.458119],[-5.975996,31.458313],[-5.975211,31.458487],[-5.974927,31.458665],[-5.97481,31.46],[-5.974674,31.460371],[-5.973003,31.462463],[-5.971921,31.463964],[-5.967279,31.468255],[-5.967115,31.468667],[-5.967381,31.469691],[-5.967325,31.470089],[-5.966342,31.471263],[-5.966196,31.471699],[-5.966066,31.47271],[-5.965892,31.473352],[-5.965227,31.474833],[-5.964556,31.475897],[-5.963301,31.476973],[-5.962918,31.477156],[-5.962102,31.477397],[-5.961771,31.477607],[-5.96152,31.478071],[-5.960932,31.479895],[-5.960678,31.480411],[-5.959722,31.481526],[-5.959347,31.48186],[-5.958381,31.482527],[-5.957588,31.483705],[-5.957552,31.483895]];
   var SAMPLES=[[0,0],[1.7,0],[3.7,0],[5.7,0],[7.7,0.00021],[9.7,0.00132],[11.7,0.0036],[13.7,0.00688],[15.7,0.0101],[17.7,0.01333],[19.7,0.01682],[21.7,0.02095],[23.7,0.02587],[25.7,0.03148],[27.7,0.03708],[29.7,0.04206],[31.7,0.04671],[33.7,0.05158],[35.7,0.05655],[37.7,0.06184],[39.7,0.06719],[41.7,0.07216],[43.7,0.0766],[45.7,0.0811],[47.7,0.08597],[49.7,0.09157],[51.7,0.09707],[53.7,0.10221],[55.7,0.10681],[57.7,0.11168],[59.7,0.1166],[61.7,0.1213],[63.7,0.12612],[65.7,0.13167],[67.7,0.13691],[69.7,0.14188],[71.7,0.14643],[73.7,0.15061],[75.7,0.15527],[77.7,0.16077],[79.7,0.16675],[81.7,0.17278],[83.7,0.17891],[85.7,0.18442],[87.7,0.18949],[89.7,0.19484],[91.7,0.20039],[93.7,0.20542],[95.7,0.21028],[97.7,0.21547],[99.7,0.22113],[101.7,0.22764],[103.7,0.23472],[105.7,0.24128],[107.7,0.24763],[109.7,0.25377],[111.7,0.26022],[113.7,0.26641],[115.7,0.27239],[117.7,0.27779],[119.7,0.28292],[121.7,0.28784],[123.7,0.29255],[125.7,0.2972],[127.7,0.3018],[129.7,0.30567],[131.7,0.30916],[133.7,0.31297],[135.7,0.31667],[137.7,0.31995],[139.7,0.32259],[141.7,0.32413],[143.7,0.32556],[145.7,0.32741],[147.7,0.32952],[149.7,0.33148],[151.7,0.33344],[153.7,0.3354],[155.7,0.33767],[157.7,0.34026],[159.7,0.34333],[161.7,0.34677],[163.7,0.35084],[165.7,0.35555],[167.7,0.35947],[169.7,0.36269],[171.7,0.36566],[173.7,0.36984],[175.7,0.37491],[177.7,0.38063],[179.7,0.38645],[181.7,0.39195],[183.7,0.39729],[185.7,0.40285],[187.7,0.40898],[189.7,0.41565],[191.7,0.42231],[193.7,0.42909],[195.7,0.43591],[197.7,0.44263],[199.7,0.44924],[201.7,0.45601],[203.7,0.46337],[205.7,0.47035],[207.7,0.4768],[209.7,0.48262],[211.7,0.48712],[213.7,0.49124],[215.7,0.49579],[217.7,0.5013],[219.7,0.50764],[221.7,0.51457],[223.7,0.52172],[225.7,0.52896],[227.7,0.53552],[229.7,0.5415],[231.7,0.54769],[233.7,0.5543],[235.7,0.56092],[237.7,0.56763],[239.7,0.57409],[241.7,0.5806],[243.7,0.58673],[245.7,0.59271],[247.7,0.59853],[249.7,0.60424],[251.7,0.61017],[253.7,0.6162],[255.7,0.62239],[257.7,0.62852],[259.7,0.63493],[261.7,0.64096],[263.7,0.64672],[265.7,0.65212],[267.7,0.65804],[269.7,0.66429],[271.7,0.67026],[273.7,0.67629],[275.7,0.68248],[277.7,0.68873],[279.7,0.69545],[281.7,0.70264],[283.7,0.70983],[285.7,0.71676],[287.7,0.72348],[289.7,0.73036],[291.7,0.73703],[293.7,0.74337],[295.7,0.74988],[297.7,0.75639],[299.7,0.76279],[301.7,0.76887],[303.7,0.7749],[305.7,0.78141],[307.7,0.78786],[309.7,0.79384],[311.7,0.79929],[313.7,0.8049],[315.7,0.81019],[317.7,0.81548],[319.7,0.82072],[321.7,0.82585],[323.7,0.83071],[325.7,0.836],[327.7,0.84087],[329.7,0.84584],[331.7,0.85119],[333.7,0.85685],[335.7,0.86256],[337.7,0.86785],[339.7,0.87304],[341.7,0.87833],[343.7,0.8833],[345.7,0.88822],[347.7,0.89319],[349.7,0.89801],[351.7,0.90266],[353.7,0.90705],[355.7,0.91118],[357.7,0.91504],[359.7,0.91853],[361.7,0.92149],[363.7,0.92446],[365.7,0.92726],[367.7,0.93049],[369.7,0.93345],[371.7,0.93652],[373.7,0.9398],[375.7,0.94308],[377.7,0.94668],[379.7,0.95038],[381.7,0.95424],[383.7,0.95895],[385.7,0.96313],[387.7,0.96694],[389.7,0.97032],[391.7,0.97365],[393.7,0.97693],[395.7,0.98053],[397.7,0.98439],[399.7,0.98841],[401.7,0.9918],[403.7,0.9945],[405.7,0.99651],[407.7,0.99794],[409.7,0.99894],[411.7,0.99942],[413.7,0.99952],[415.7,0.99963],[417.7,0.99979],[419.7,0.99989],[421.7,0.99995],[423.7,1],[447,1]]; /* Videosekunde -> Streckenanteil (GPS-Sync von Route 18) */
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Smartphone: leichtere Karte (weniger Pixel, gröberes Gelände, keine Gebäude), Desktop unverändert */
+  var lite=matchMedia('(max-width:767px)').matches,FP=lite?60:66;
   /* Zeitplan über den Scrollweg (0…1) */
   var PH={hero:[0,.08],fly:[0,.22],ride:[.22,.86],out:[.86,1]};
   function seg(p,a){return Math.max(0,Math.min(1,(p-a[0])/(a[1]-a[0])))}
@@ -1384,10 +1397,11 @@ function rcRideInit(){
   function fracAt(sec){for(var i=1;i<SAMPLES.length;i++){if(SAMPLES[i][0]>=sec){var a=SAMPLES[i-1],b=SAMPLES[i];return a[1]+(b[1]-a[1])*((sec-a[0])/((b[0]-a[0])||1))}}return 1}
 
   var map=new maplibregl.Map({container:'rideMap',interactive:false,attributionControl:{compact:true},
+    pixelRatio:lite?Math.min(window.devicePixelRatio||1,1.5):undefined,fadeDuration:lite?0:300,
     style:{version:8,
       sources:{
-        dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14,attribution:'Terrain: Mapzen / AWS Open Data'},
-        hs:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14},
+        dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:lite?12:14,attribution:'Terrain: Mapzen / AWS Open Data'},
+        hs:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:lite?11:14},
         /* Vektordaten (OpenStreetMap über OpenFreeMap, kostenlos, ohne Key): Gebäude, Gewässer, Gipfel, Orte */
         omt:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenStreetMap contributors, OpenFreeMap'}
       },
@@ -1404,7 +1418,7 @@ function rcRideInit(){
         {id:'peaks',type:'symbol',source:'omt','source-layer':'mountain_peak',minzoom:9,filter:['has','ele'],layout:{'text-field':['case',['has','name'],['concat','▲ ',['get','name'],'  ',['to-string',['get','ele']],' m'],['concat','▲ ',['to-string',['get','ele']],' m']],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,-1],'text-anchor':'bottom'},paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.75)','text-halo-width':1.4,'text-opacity':0,'text-opacity-transition':{duration:0}}},
         /* Ortsnamen */
         {id:'places',type:'symbol',source:'omt','source-layer':'place',minzoom:9,filter:['in',['get','class'],['literal',['city','town','village','hamlet']]],layout:{'text-field':['coalesce',['get','name:de'],['get','name_int'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],9,12,13,14,16,15],'text-letter-spacing':.08,'text-transform':'uppercase','text-padding':4},paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':2,'text-opacity':0,'text-opacity-transition':{duration:0}}}
-      ]},
+      ].filter(function(l){return !(lite&&l.id==='buildings')})},
     center:[-5.972,31.452],zoom:13.6,pitch:62,maxPitch:80});
   var pin,ready=false;
   /* Route sofort nach dem Laden des Stils anlegen, nicht erst wenn alle Kacheln da sind */
@@ -1438,7 +1452,7 @@ function rcRideInit(){
   function buildCm(){CMTS.forEach(function(c){var d=document.createElement('div');d.className='rc-cm';d.innerHTML='<span class="av" style="'+avc(c[1])+'">'+c[1][0]+'</span><span class="bub">'+c[2]+'</span>';d.classList.add('hide');cmMarkers.push(new maplibregl.Marker({element:d,anchor:'left'}).setLngLat(at(fracAt(c[0])).p).addTo(map))})}
   var track=document.getElementById('rideTrack'),hero=document.getElementById('rideHero'),stepsEl=document.getElementById('rideSteps');
   var stEls=[].slice.call(document.querySelectorAll('.rs'));
-  var target=0,cur=0,smBear=null,lastP=-1,dirty=true,labOp=-1;
+  var target=0,cur=0,smBear=null,lastP=-1,dirty=true,labOp=-1,lineQ=-1;
   /* Kamera nur bewegen, wenn sich die Scrollposition ändert (ruhende Karte = Ortsnamen bleiben stehen) */
   function readScroll(){var r=track.getBoundingClientRect(),max=track.offsetHeight-innerHeight;target=Math.max(0,Math.min(1,-r.top/max))}
   addEventListener('scroll',readScroll,{passive:true});addEventListener('resize',function(){dirty=true;readScroll()});readScroll();
@@ -1458,24 +1472,26 @@ function rcRideInit(){
     if(!ready)return;
     /* Fahrt: Streckenanteil über die Zeit (echtes Tempo der Fahrt) */
     var rp=seg(p,PH.ride),sec=rp*447,f=fracAt(sec),pt=at(f);
-    var ln=COORDS.slice(0,pt.i);ln.push(pt.p);
-    map.getSource('done').setData({type:'Feature',geometry:{type:'LineString',coordinates:ln.length>1?ln:[COORDS[0],COORDS[0]]}});
+    /* Smartphone: Linie nur in kleinen Schritten neu aufbauen (jede Änderung zeichnet das Gelände neu) */
+    var lq=lite?Math.round(f*800):f;
+    if(lq!==lineQ){lineQ=lq;var ln=COORDS.slice(0,pt.i);ln.push(pt.p);
+    map.getSource('done').setData({type:'Feature',geometry:{type:'LineString',coordinates:ln.length>1?ln:[COORDS[0],COORDS[0]]}});}
     pin.setLngLat(pt.p);pin.getElement().style.opacity=Math.min(1,Math.max(0,(p-.1)/.06));
     var ahead=at(f+.035).p,b=brg(pt.p,ahead);
     if(smBear===null)smBear=b;var db=b-smBear;while(db>180)db-=360;while(db<-180)db+=360;smBear+=db*.08;
     /* Kamera */
     var fly=ease(seg(p,PH.fly)),out=ease(seg(p,PH.out)),cam;
-    var follow={center:pt.p,zoom:15.6,pitch:66,bearing:smBear};
+    var follow={center:pt.p,zoom:15.6,pitch:FP,bearing:smBear};
     if(p<PH.fly[1]){
       var startB=brg(COORDS[0],at(.035).p);
       /* Start direkt über dem Tal: aus der Übersicht hinunter auf Straßenebene */
-      var c0=at(.16).p;cam={center:[lerp(c0[0],COORDS[0][0],fly),lerp(c0[1],COORDS[0][1],fly)],zoom:lerp(13.6,15.6,fly),pitch:lerp(62,66,fly),bearing:startB};
+      var c0=at(.16).p;cam={center:[lerp(c0[0],COORDS[0][0],fly),lerp(c0[1],COORDS[0][1],fly)],zoom:lerp(13.6,15.6,fly),pitch:lerp(62,FP,fly),bearing:startB};
       smBear=startB;
     }else if(p<PH.out[0]){cam=follow}
     else{
       if(!bb){var B=new maplibregl.LngLatBounds(COORDS[0],COORDS[0]);COORDS.forEach(function(c){B.extend(c)});bb=map.cameraForBounds(B,{padding:120,pitch:55,bearing:smBear-40})}
       var c2=maplibregl.LngLat.convert(bb.center);
-      cam={center:[lerp(pt.p[0],c2.lng,out),lerp(pt.p[1],c2.lat,out)],zoom:lerp(15.6,Math.min(bb.zoom,15),out),pitch:lerp(66,55,out),bearing:smBear-40*out};
+      cam={center:[lerp(pt.p[0],c2.lng,out),lerp(pt.p[1],c2.lat,out)],zoom:lerp(15.6,Math.min(bb.zoom,15),out),pitch:lerp(FP,55,out),bearing:smBear-40*out};
     }
     if(p<PH.out[0])bb=null;
     map.jumpTo(cam);
