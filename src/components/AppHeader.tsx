@@ -286,6 +286,7 @@ export default function AppHeader({ routes, activeRouteId, onSelectRoute, onCrea
               </>}
             </div>
             <div className="shrink-0 border-t border-white/10 px-6 py-4 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/40">
+              <a href="/site/" className="hover:text-white/80">About routecam</a>
               <a href="/routes/" className="hover:text-white/80">Routes</a>
               <a href="/blog/" className="hover:text-white/80">Blog</a>
               <Link href="/about#impressum" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Impressum')}</Link>
@@ -412,6 +413,7 @@ function AccountMenu({ variant = 'header' }: { variant?: 'header' | 'bottom' }) 
           )}
           {bottom && (
             <div className="border-t border-white/10 px-4 py-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/40">
+              <a href="/site/" className="hover:text-white/80">About routecam</a>
               <a href="/routes/" className="hover:text-white/80">Routes</a>
               <a href="/blog/" className="hover:text-white/80">Blog</a>
               <Link href="/about#impressum" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Impressum')}</Link>
