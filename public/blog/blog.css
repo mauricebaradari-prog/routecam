@@ -22,7 +22,7 @@ main{padding:140px clamp(16px,4vw,64px) 80px}
 .crumbs a{text-decoration:none}.crumbs a:hover{color:#fff}
 h1{margin:0;font-size:clamp(44px,8.4vw,128px);font-weight:700;letter-spacing:-.05em;line-height:.9}
 h1 span{color:var(--neon)}
-h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045em;max-width:900px}
+h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045em;max-width:900px;color:var(--neon)}
 .lead{margin:28px 0 0;font-size:clamp(17px,1.5vw,22px);line-height:1.5;color:#cfcfcf;max-width:680px}
 .sec-h{font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;margin:90px 0 8px;font-weight:600}
 .sec-h a{text-decoration:none}
