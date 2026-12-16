@@ -1,6 +1,8 @@
 :root{--neon:#CCFF00;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body:before{content:'';position:absolute;inset:0 0 auto 0;height:min(900px,110vh);z-index:0;pointer-events:none;background:url(/blog/structure.svg) center top/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 45%,transparent 100%)}
+main,footer{position:relative;z-index:1}
 a{color:inherit}
 .hd{position:fixed;inset:0 0 auto 0;z-index:30;display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 clamp(16px,3vw,40px) 20px;height:84px;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 60%,transparent 100%)}
 .wm{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:15px;letter-spacing:.42em;text-decoration:none;color:#fff}
