@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="icon" href="/favicon.ico">
+<link rel="alternate" type="application/rss+xml" title="routecam blog" href="https://routecam.app/blog/feed.xml">
+<title>What is a GPX file? GPS Exchange Format explained | routecam</title>
+<meta name="description" content="Where the GPX format comes from, what a GPX file contains, and why it is the common language of GPS apps, devices and route planners.">
+<link rel="canonical" href="https://routecam.app/blog/what-is-a-gpx-file/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="routecam">
+<meta property="og:title" content="What is a GPX file? The format behind every GPS track"><meta property="og:description" content="Where the GPX format comes from, what a GPX file contains, and why it is the common language of GPS apps, devices and route planners.">
+<meta property="og:url" content="https://routecam.app/blog/what-is-a-gpx-file/"><meta property="og:image" content="https://routecam.app/blog/img/gpx-file-cover.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="What is a GPX file? The format behind every GPS track"><meta name="twitter:description" content="Where the GPX format comes from, what a GPX file contains, and why it is the common language of GPS apps, devices and route planners."><meta name="twitter:image" content="https://routecam.app/blog/img/gpx-file-cover.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": "https://routecam.app/blog/"}, {"@type": "ListItem", "position": 2, "name": "GPS tracking", "item": "https://routecam.app/blog/gps-tracking/"}, {"@type": "ListItem", "position": 3, "name": "What is a GPX file? The format behind every GPS track"}]}, {"@type": "BlogPosting", "headline": "What is a GPX file? The format behind every GPS track", "description": "Where the GPX format comes from, what a GPX file contains, and why it is the common language of GPS apps, devices and route planners.", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "mainEntityOfPage": "https://routecam.app/blog/what-is-a-gpx-file/", "image": "https://routecam.app/blog/img/gpx-file-cover.jpg", "author": {"@type": "Person", "name": "Maurice Baradari", "url": "https://routecam.app/about#routecam"}, "publisher": {"@type": "Organization", "name": "routecam", "url": "https://routecam.app", "logo": {"@type": "ImageObject", "url": "https://routecam.app/logo.svg"}}, "articleSection": "GPS tracking", "keywords": "gpx, gps exchange format, gps track, waypoints, motorcycle navigation"}]}</script>
+</head>
+<body>
+<header class="hd"><a class="wm" href="https://routecam.app" aria-label="routecam home"><svg class="logo-mark" viewBox="140 -8 490 382" aria-hidden="true">
+<path d="M604.517 153.634V65.5904C604.517 55.3695 599.044 45.9316 590.173 40.8551L555.064 20.7633C549.608 17.6409 543.272 16.4108 537.044 17.2633L246.488 57.0367C239.199 58.0346 232.579 61.8125 228.012 67.5797L219.788 77.9645C212.965 86.5795 204.114 93.3694 194.025 97.7271L192.716 98.2926C182.277 102.802 175.517 113.085 175.517 124.457V160.134C175.517 164.829 171.712 168.634 167.017 168.634C162.323 168.634 158.517 164.829 158.517 160.134V124.457C158.517 106.302 169.31 89.8849 185.975 82.6861L187.284 82.1217C194.794 78.8779 201.382 73.8235 206.461 67.4107L214.684 57.026C221.976 47.8185 232.546 41.787 244.182 40.194L534.738 0.420512C544.682 -0.940617 554.797 1.02351 563.508 6.0084L598.616 26.1002C612.779 34.2049 621.517 49.2728 621.517 65.5904V153.634C621.517 158.329 617.712 162.134 613.017 162.134C608.323 162.134 604.517 158.329 604.517 153.634Z" fill="currentColor"/>
+<path d="M604.517 242.168V77.9967C604.517 67.8147 599.085 58.4061 590.267 53.315L587.046 51.4547C581.466 48.2334 574.96 46.9976 568.588 47.9488L281.309 90.8336C267.349 92.9176 257.017 104.906 257.017 119.021V296.405C257.017 304.562 260.562 312.316 266.73 317.654C273.206 323.258 281.884 325.603 290.302 324.024L491.45 286.28C496.064 285.414 500.506 288.453 501.372 293.067C502.237 297.681 499.199 302.123 494.585 302.989L293.436 340.733C279.927 343.268 265.999 339.504 255.605 330.509C245.706 321.943 240.017 309.497 240.017 296.405V119.021C240.017 96.4866 256.512 77.3472 278.8 74.0201L566.078 31.1344C576.251 29.6159 586.638 31.5893 595.546 36.732L598.767 38.5924C612.845 46.7202 621.517 61.7411 621.517 77.9967V242.168C621.517 263.373 606.869 281.767 586.201 286.513L547.42 295.419C542.844 296.469 538.284 293.612 537.233 289.037C536.183 284.461 539.04 279.901 543.615 278.85L582.396 269.945C595.342 266.972 604.517 255.45 604.517 242.168Z" fill="currentColor"/>
+<path d="M474.929 334.78C479.542 333.914 483.985 336.953 484.85 341.567C485.716 346.181 482.677 350.623 478.063 351.489L402.563 365.656C397.95 366.521 393.507 363.483 392.641 358.869C391.776 354.255 394.815 349.813 399.429 348.947L474.929 334.78Z" fill="currentColor"/>
+<path d="M157.017 266.277V195.634C157.017 190.94 160.823 187.134 165.517 187.134C170.212 187.134 174.017 190.94 174.017 195.634V266.277C174.017 270.169 174.897 274.01 176.589 277.515C181.36 287.399 191.852 293.193 202.759 291.966L203.603 291.871C215.455 290.537 227.341 294.067 236.544 301.652L257.425 318.862C263.786 324.104 272.105 326.336 280.236 324.981L314.62 319.25C319.251 318.478 323.63 321.606 324.402 326.237C325.174 330.867 322.045 335.247 317.415 336.019L283.031 341.75C270.05 343.913 256.768 340.35 246.612 331.98L225.731 314.771C220.08 310.113 212.781 307.945 205.504 308.764L204.66 308.86C186.581 310.894 169.189 301.289 161.279 284.906C158.474 279.096 157.017 272.728 157.017 266.277Z" fill="currentColor"/>
+<path d="M564.192 178.632C568.961 157.386 556.976 139.711 541.708 136.283C526.441 132.855 508.05 143.711 503.28 164.957C498.51 186.203 510.496 203.878 525.763 207.306L522.039 223.893L521.433 223.752C496.014 217.67 480.529 190.219 486.546 161.907L486.693 161.233C493.153 132.46 519.451 113.863 545.432 119.696L546.039 119.836C571.659 125.966 587.188 153.807 580.779 182.356L580.624 183.029C573.908 211.418 547.817 229.68 522.039 223.893L525.763 207.306C541.031 210.734 559.422 199.878 564.192 178.632Z" fill="currentColor"/>
+<path d="M537.85 172.718C538.362 170.437 537.925 168.495 537.207 167.222C536.507 165.982 535.712 165.579 535.159 165.455C534.606 165.331 533.715 165.355 532.553 166.177C531.359 167.021 530.134 168.589 529.621 170.87C529.109 173.151 529.547 175.094 530.265 176.367C530.965 177.607 531.76 178.009 532.313 178.133L528.589 194.72L528.056 194.593C517.117 191.812 510.45 179.994 512.908 167.74L513.034 167.147C515.877 154.485 527.45 146.301 538.883 148.868L539.416 148.995C550.531 151.821 557.236 163.978 554.437 176.442L554.298 177.032C551.233 189.357 539.843 197.247 528.589 194.72L532.313 178.133C532.866 178.258 533.756 178.233 534.919 177.411C536.112 176.567 537.338 174.999 537.85 172.718Z" fill="currentColor"/>
+<path d="M185.105 156.575C182.596 167.751 172.381 174.974 162.29 172.708C152.198 170.443 146.052 159.546 148.561 148.37C151.07 137.194 161.285 129.971 171.376 132.236C181.468 134.502 187.614 145.399 185.105 156.575Z" fill="currentColor"/>
+<path d="M518.084 296.575C515.575 307.751 505.36 314.974 495.269 312.708C485.177 310.443 479.031 299.546 481.54 288.37C484.049 277.194 494.264 269.971 504.355 272.236C514.446 274.502 520.593 285.399 518.084 296.575Z" fill="currentColor"/>
+<path d="M532.499 85.1343C537.193 85.1345 540.999 88.94 540.999 93.6343C540.999 98.3286 537.193 102.134 532.499 102.134C499.12 102.134 474.104 134.321 470.645 170.078C468.958 187.524 472.7 204.465 482.374 217.153C491.885 229.627 507.886 238.991 532.89 240.143C537.579 240.359 541.205 244.336 540.989 249.026C540.773 253.715 536.797 257.342 532.107 257.125C502.861 255.778 481.86 244.516 468.855 227.459C456.013 210.616 451.724 189.12 453.725 168.441C457.641 127.948 486.875 85.1343 532.499 85.1343Z" fill="currentColor"/>
+<path d="M427.996 346.634V310.634C427.996 305.94 431.802 302.134 436.496 302.134C441.19 302.134 444.996 305.94 444.996 310.634V346.634C444.996 351.329 441.19 355.134 436.496 355.134C431.802 355.134 427.996 351.329 427.996 346.634Z" fill="currentColor"/>
+</svg><span>ROUTE<i>CAM</i></span></a><div class="cta"><a class="btn g" href="/routes/">Routes</a><a class="btn g" href="/blog/" aria-current="page">Blog</a><a class="btn n" href="https://routecam.app">Open the app</a></div></header>
+<main><div class="in">
+<ol class="crumbs"><li><a href="/blog/">Blog</a></li><li><a href="/blog/gps-tracking/">GPS tracking</a></li><li aria-current="page">What is a GPX file? The format behind every GPS track</li></ol>
+<h1 class="post-h">What is a GPX file? The format behind every GPS track</h1>
+<p class="lead">Where the GPX format comes from, what a GPX file contains, and why it is the common language of GPS apps, devices and route planners.</p>
+<div class="post-meta meta"><span><b>GPS tracking</b></span><span>16 Dec 2026</span><span>9 min read</span><span>by Maurice Baradari</span></div>
+<figure class="hero-fig hero-map"><div class="hm" id="hm" role="img" aria-label="A recorded GPS track drawn in neon on a dark 3D terrain map of the Tilliria mountains in Cyprus"></div><figcaption>Recorded GPX track: Kato Pyrgos → Tilliria, Cyprus · <a href="/routes/kato-pyrgos-tilliria-hinterland/">See the route</a></figcaption></figure><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css"><script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script><script>(function(){
+var ID='user-mx3iknc6',KEY='sb_publishable_PpRt1eSGuFQJF2fzuCKF9g_Sw3cEdZq',el=document.getElementById('hm'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,LOW=matchMedia('(max-width:900px), (pointer:coarse)').matches;
+function chaikin(c,n){for(var k=0;k<n;k++){var o=[c[0]];for(var i=0;i<c.length-1;i++){var a=c[i],b=c[i+1];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(c[c.length-1]);c=o}return c}
+function go(C){
+  C=chaikin(C,3);
+  var b=C.reduce(function(m,p){return [[Math.min(m[0][0],p[0]),Math.min(m[0][1],p[1])],[Math.max(m[1][0],p[0]),Math.max(m[1][1],p[1])]]},[[180,90],[-180,-90]]);
+  var map=new maplibregl.Map({container:el,interactive:false,attributionControl:{compact:true},pixelRatio:Math.min(devicePixelRatio||1,LOW?1.5:2),
+    style:{version:8,sources:{
+      dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14,attribution:'Terrain: Mapzen / AWS Open Data'},
+      hs:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14},
+      omt:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenStreetMap contributors, OpenFreeMap'}},
+     glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+     layers:[
+      {id:'bg',type:'background',paint:{'background-color':'#161616'}},
+      {id:'hillshade',type:'hillshade',source:'hs',paint:{'hillshade-exaggeration':.85,'hillshade-shadow-color':'#000000','hillshade-highlight-color':'rgba(255,255,255,.45)','hillshade-accent-color':'rgba(0,0,0,.35)','hillshade-illumination-direction':315}},
+      {id:'water',type:'fill',source:'omt','source-layer':'water',minzoom:6,paint:{'fill-color':'#0c0c0c'}},
+      {id:'roads',type:'line',source:'omt','source-layer':'transportation',minzoom:10,paint:{'line-color':'rgba(255,255,255,.14)','line-width':1}},
+      {id:'peaks',type:'symbol',source:'omt','source-layer':'mountain_peak',minzoom:10,filter:['has','ele'],layout:{'text-field':['concat','▲ ',['to-string',['get','ele']],' m'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,-1],'text-anchor':'bottom'},paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.75)','text-halo-width':1.4}},
+      {id:'places',type:'symbol',source:'omt','source-layer':'place',minzoom:9,filter:['in',['get','class'],['literal',['town','village','hamlet']]],layout:{'text-field':['coalesce',['get','name:en'],['get','name_int'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':12,'text-letter-spacing':.08,'text-transform':'uppercase'},paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.8)','text-halo-width':1.5}}]},
+    bounds:b,fitBoundsOptions:{padding:50},pitch:55,bearing:-18,maxPitch:80});
+  map.on('style.load',function(){
+    try{map.setTerrain({source:'dem',exaggeration:1.4})}catch(e){}
+    map.addSource('r',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:reduce?C:C.slice(0,2)}}});
+    map.addLayer({id:'glow',type:'line',source:'r',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#CCFF00','line-width':14,'line-blur':9,'line-opacity':.55}});
+    map.addLayer({id:'line',type:'line',source:'r',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#CCFF00','line-width':4.5}});
+    var d=document.createElement('div');d.className='hm-dot';new maplibregl.Marker({element:d}).setLngLat(C[0]).addTo(map);
+    map.fitBounds(b,{padding:{top:70,bottom:70,left:60,right:60},pitch:55,bearing:-18,duration:0});
+  });
+  var vis=false,started=false;
+  function draw(){if(started||reduce)return;started=true;var t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/3500),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,n=Math.max(2,Math.round(e*C.length));
+    var s=map.getSource('r');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:C.slice(0,n)}});if(p<1)requestAnimationFrame(f)})(t0)}
+  (function orbit(){if(vis&&!reduce&&map.isStyleLoaded())map.setBearing(map.getBearing()+0.012);requestAnimationFrame(orbit)})();
+  new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)map.once('idle',draw)}).observe(el);
+}
+fetch('https://yagqzwufmmlmenurrlte.supabase.co/rest/v1/routes?id=eq.'+ID+'&select=config',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+ .then(function(r){return r.json()}).then(function(a){go(a[0].config.cities.map(function(p){return [p.lng,p.lat]}))})
+ .catch(function(e){console.warn('Could not load route',e)});
+})();
+</script>
+<div class="post"><article class="prose">
+
+<p>Every route on routecam starts as a GPX file. Your phone writes one, your navigation device reads one, and almost every route planner can export one. But what is actually inside that file, and why has the same format survived for more than twenty years?</p>
+<h2 id="gpx-in-one-sentence">GPX in one sentence</h2>
+<p>GPX stands for <strong>GPS Exchange Format</strong>. It is a plain text file in XML that stores GPS data in a way any app can read: positions, elevation, time stamps and names. It is an open format, so anyone can use it without paying license fees.</p>
+<p>The idea is in the name: exchange. A GPX file lets you move GPS data from one device or app to another, without being locked into one brand.</p>
+<h2 id="where-gpx-comes-from">Where GPX comes from</h2>
+<p>GPX comes from TopoGrafix, the company behind the mapping software ExpertGPS, which still hosts the official specification. It was developed in the open, with a public mailing list. The first version, GPX 1.0, came out in 2002. The current version, GPX 1.1, was released on 9 August 2004, and it has not changed since.</p>
+<p>That stability is the reason GPX is everywhere. A file written in 2004 still opens in any app today, and a file your phone records today opens in software from twenty years ago. Garmin devices, Komoot, Google Earth, Strava and routecam all read the same format.</p>
+<h2 id="what-a-gpx-file-contains">What a GPX file contains</h2>
+<p>Everything a GPX file can hold, at a glance. Move your mouse over the track or the elevation profile to read the values point by point:</p>
+<section class="bento gd" aria-label="Everything a GPX file can hold">
+<style>
+.gd .bt{min-height:120px;padding:18px 20px}
+.gd .k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af}
+.gd .tag{font-family:var(--mono);font-size:12px;color:var(--neon)}
+.gd h5{margin:6px 0 0;font-size:18px;letter-spacing:-.02em;color:#fff;line-height:1.2}
+.gd small{display:block;margin-top:4px;font-size:13px;color:#a3a3a3;line-height:1.4}
+.gd svg{display:block;overflow:visible}
+.gd svg *{vector-effect:non-scaling-stroke}
+.gd-trk .ln,.gd-trk .gl{vector-effect:none}
+.gd-ele svg{clip-path:inset(0 100% 0 0);transition:clip-path 2.2s cubic-bezier(.4,0,.2,1) .4s}
+.bento.in .gd-ele svg,.gd:not(.anim) .gd-ele svg{clip-path:inset(0 0 0 0)}
+.gd-trk{grid-column:1/5;grid-row:span 2;display:flex;flex-direction:column;cursor:crosshair}
+.gd .gd-trk{background:radial-gradient(ellipse at 55% 50%,transparent 35%,rgba(8,8,8,.85) 100%),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(160deg,#131313,#080808);background-size:auto,64px 64px,64px 64px,16px 16px,16px 16px,auto;background-position:center,-1px -1px,-1px -1px,-1px -1px,-1px -1px,center}
+.gd-trk svg{flex:1;width:100%;min-height:220px;margin:8px 0 10px}
+.gd-trk .ln{fill:none;stroke:var(--neon);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gd-trk .gl{fill:none;stroke:var(--neon);stroke-width:10;opacity:.15}
+.gd-trk .pt{fill:#fff;opacity:.55}
+.gd-trk .me{fill:#fff;stroke:var(--neon);stroke-width:2.5}
+.gd-trk .halo{fill:var(--neon);opacity:.25}
+.gd-read{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gd-read div{background:#141414;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:8px 10px}
+.gd-read b{display:block;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--neon);white-space:nowrap}
+.gd-wpt{grid-column:5/7}
+.gd-wpt svg{width:30px;height:38px;margin-bottom:8px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.gd-wpt:hover svg{transform:translateY(-6px)}
+.gd-rte{grid-column:5/7}
+.gd-rte svg{width:100%;height:46px;margin-bottom:6px}
+.gd-rte .pl{fill:none;stroke:#bdbdbd;stroke-width:1.6;stroke-dasharray:5 5;transition:stroke .3s}
+.gd-rte:hover .pl{stroke:var(--neon);animation:gdDash 1s linear infinite}
+@keyframes gdDash{to{stroke-dashoffset:-20}}
+.gd-rte circle{fill:#111;stroke:#bdbdbd;stroke-width:1.6}
+.gd-rte:hover circle{stroke:var(--neon)}
+.gd-pos{grid-column:1/3}
+.gd-pos b{display:block;font-family:var(--mono);font-size:20px;font-weight:500;color:var(--neon);margin-top:6px}
+.gd-ele{grid-column:3/7;cursor:crosshair}
+.gd-ele .ch{position:relative;height:70px;margin-top:10px}
+.gd-ele svg{width:100%;height:100%}
+.gd-ele .f{fill:rgba(204,255,0,.14)}.gd-ele .l{fill:none;stroke:var(--neon);stroke-width:1.8}
+.gd-ele .gd-eh{display:flex;justify-content:space-between;align-items:baseline}
+.gd-ele .gd-eh b{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--neon)}
+.gd-time{grid-column:1/4}
+.gd-iso{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px;font-family:var(--mono);font-size:19px}
+.gd-iso span{position:relative;padding:4px 4px 18px;border-radius:6px;transition:background .25s,color .25s;color:#e5e5e5}
+.gd-iso span i{position:absolute;left:4px;bottom:2px;font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6b7280;white-space:nowrap}
+.gd-iso span:hover{background:var(--neon);color:#000}.gd-iso span:hover i{color:#000}
+.gd-ext{grid-column:4/7}
+.gd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gd-chips span{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(204,255,0,.35);color:#e5e5e5;transition:background .25s,color .25s,transform .25s}
+.gd-chips span:hover{background:var(--neon);color:#000;transform:translateY(-2px)}
+.bento.in .gd-chips span{animation:gdPop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.gd-chips span:nth-child(2){animation-delay:.9s!important}.gd-chips span:nth-child(3){animation-delay:1s!important}.gd-chips span:nth-child(4){animation-delay:1.1s!important}.gd-chips span:nth-child(1){animation-delay:.8s!important}
+@keyframes gdPop{from{opacity:0;transform:scale(.6)}}
+.gd-not{grid-column:1/4}
+.gd-not .ic{display:flex;gap:10px;margin-top:10px}
+.gd-not .ic span{position:relative;width:40px;height:40px;border-radius:10px;background:#141414;display:grid;place-items:center;color:#6b7280}
+.gd-not .ic span:after{content:'';position:absolute;left:6px;right:6px;top:50%;height:1.6px;background:#ff4d4d;transform:rotate(-35deg) scaleX(0);transition:transform .4s}
+.bento.in .gd-not .ic span:after{transform:rotate(-35deg) scaleX(1);transition-delay:1.2s}
+.gd-not .ic svg{width:20px;height:20px}
+.gd-fmt{grid-column:4/7;background:var(--neon)!important;border-color:var(--neon)!important}
+.gd-fmt .k,.gd-fmt small{color:rgba(0,0,0,.6)}.gd-fmt h5{color:#000}
+.gd-fmt .row{display:flex;gap:16px;margin-top:8px;font-family:var(--mono);color:#000}
+.gd-fmt .row b{display:block;font-size:20px;font-weight:600}
+.gd-fmt .row span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+@media (max-width:640px){.gd .bt{grid-column:1/-1!important;grid-row:auto!important}.gd-read{grid-template-columns:1fr 1fr}.gd-iso{font-size:15px}}
+</style>
+<div class="bt gd-trk" style="--i:1"><div><span class="k">Track</span><span class="tag">&lt;trk&gt; · 306 points · recorded</span></div>
+<svg class="gd-map" viewBox="0 0 460 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+<div class="gd-read"><div><span class="k">lat</span><b data-r="lat">35.17089</b></div><div><span class="k">lon</span><b data-r="lon">32.58513</b></div><div><span class="k">ele</span><b data-r="ele">69 m</b></div><div><span class="k">time</span><b data-r="time">10:30:00Z</b></div></div></div>
+<div class="bt gd-wpt" style="--i:2"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 37s13-12.5 13-22A13 13 0 0 0 2 15c0 9.5 13 22 13 22z" fill="var(--neon)"/><circle cx="15" cy="15" r="5" fill="#000"/></svg><span class="k">Waypoint · &lt;wpt&gt;</span><h5>Start: Pachyammos</h5><small>A single named point. 35.17089 N, 32.58513 E</small></div>
+<div class="bt gd-rte" style="--i:3"><svg viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><polyline class="pl" points="8,36 62,12 128,30 192,10"/><circle cx="8" cy="36" r="5"/><circle cx="62" cy="12" r="5"/><circle cx="128" cy="30" r="5"/><circle cx="192" cy="10" r="5"/></svg><span class="k">Route · &lt;rte&gt;</span><h5>The plan, not the ride</h5><small>A few points, no time stamps</small></div>
+<div class="bt gd-pos" style="--i:4"><span class="k">Position · lat / lon</span><b><span data-count="35.15058" data-dec="5">35.15058</span>° N</b><b><span data-count="32.60316" data-dec="5">32.60316</span>° E</b><small>Decimal degrees, on every point</small></div>
+<div class="bt gd-ele" style="--i:5"><div class="gd-eh"><span class="k">Elevation · &lt;ele&gt;</span><b data-e>556 m</b></div><div class="ch"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="f"/><path class="l"/></svg><span class="bt-scrub" aria-hidden="true"><i></i><em></em></span></div><small>Metres above sea level. Highest point of this ride: 556 m</small></div>
+<div class="bt gd-time" style="--i:6"><span class="k">Time · &lt;time&gt;</span><div class="gd-iso"><span data-date>2026-12-05<i>date</i></span><span>T<i></i></span><span data-clock>10:42:17<i>time</i></span><span>Z<i>UTC</i></span></div><small>ISO 8601, always in UTC (this is the time right now). It is what lets routecam sync your video.</small></div>
+<div class="bt gd-ext" style="--i:7"><span class="k">Extras · &lt;extensions&gt;</span><div class="gd-chips"><span>heart rate</span><span>temperature</span><span>cadence</span><span>speed</span></div><small>Optional. Apps that don't know them simply skip them.</small></div>
+<div class="bt gd-not" style="--i:8"><span class="k">Not inside a GPX</span><div class="ic"><span title="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span><span title="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><span title="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span></div><small>No map, no photos, no video. Just points and numbers.</small></div>
+<div class="bt gd-fmt" style="--i:9"><span class="k">The format</span><div class="row"><div><b>XML</b><span>plain text</span></div><div><b>1.1</b><span>since 2004</span></div><div><b>Open</b><span>no fees</span></div></div></div>
+<script>
+(function(){
+var b=document.currentScript.parentNode,NS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+var RAW='32.58513,35.17089 32.58817,35.17049 32.58950,35.17006 32.58997,35.17076 32.59082,35.17087 32.59238,35.16773 32.59234,35.16517 32.59144,35.16716 32.59107,35.16571 32.59078,35.16330 32.59110,35.16167 32.59169,35.16080 32.59183,35.15966 32.59250,35.16108 32.59360,35.16013 32.59426,35.16128 32.59629,35.16240 32.59953,35.16422 32.60029,35.16391 32.60018,35.16194 32.60009,35.15995 32.60154,35.16027 32.60425,35.16058 32.60506,35.15857 32.60460,35.15671 32.60557,35.15572 32.60447,35.15496 32.60328,35.15288 32.60451,35.15246 32.60425,35.15151 32.60316,35.15058 32.60214,35.14901 32.60277,35.14840 32.60211,35.14687 32.60135,35.14523 32.60373,35.14552 32.60414,35.14403 32.60660,35.14381 32.60742,35.14237 32.61021,35.14202 32.61126,35.14101 32.61157,35.13969 32.61396,35.13972 32.61302,35.14048 32.61326,35.14201 32.61438,35.14395 32.61265,35.14595 32.61339,35.14734 32.61456,35.14762 32.61522,35.14867 32.61580,35.15009 32.61647,35.15183 32.61773,35.15406 32.61688,35.15458 32.61934,35.15582 32.62134,35.16098 32.62232,35.16432 32.62429,35.16583 32.62269,35.16849 32.62062,35.16952 32.62073,35.17207 32.62204,35.17448 32.62284,35.17672 32.62553,35.17864 32.62725,35.17837 32.62809,35.17756 32.63105,35.17871 32.63148,35.18099 32.63355,35.17925 32.63599,35.17801 32.63572,35.17991 32.63449,35.18027 32.63466,35.18121 32.63645,35.18395 32.63586,35.18620 32.63848,35.18972 32.64198,35.19172 32.64313,35.19327';
+var E=[69,70,71,74,80,95,105,122,146,169,182,197,215,238,255,276,296,311,326,335,348,364,370,377,382,380,379,374,375,378,387,400,403,406,411,416,429,438,451,464,480,494,504,516,525,534,540,545,552,556,552,548,537,525,507,490,475,458,438,422,401,380,358,344,335,330,318,309,296,289,290,289,285,268,262,251,243,237,228,213,201,188,180,173,166,156,146,132,120,104,90,74,58,42,37,41,45,45,45,44];
+var P=RAW.split(' ').map(function(s){var a=s.split(',');return [+a[0],+a[1]]}),cos=Math.cos(35.16*Math.PI/180);
+var xs=P.map(function(p){return p[0]*cos}),ys=P.map(function(p){return -p[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+var sc=Math.min(420/(x1-x0),200/(y1-y0)),ox=(460-(x1-x0)*sc)/2,oy=(230-(y1-y0)*sc)/2;
+var M=P.map(function(p,i){return [ox+(xs[i]-x0)*sc,oy+(ys[i]-y0)*sc]});
+var cum=[0];for(var i=1;i<M.length;i++)cum.push(cum[i-1]+Math.hypot(M[i][0]-M[i-1][0],M[i][1]-M[i-1][1]));var TOT=cum[cum.length-1];
+/* track map */
+var svg=b.querySelector('.gd-map'),d='M'+M.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join('L');
+el('path',{d:d,'class':'gl'},svg);var ln=el('path',{d:d,'class':'ln'},svg);
+M.forEach(function(p,i){if(i%2===0)el('circle',{cx:p[0],cy:p[1],r:1.6,'class':'pt'},svg)});
+var halo=el('circle',{r:11,'class':'halo'},svg),me=el('circle',{r:5.5,'class':'me'},svg);
+var L=ln.getTotalLength();ln.style.strokeDasharray=L;ln.style.strokeDashoffset=reduce?0:L;
+var R={};b.querySelectorAll('[data-r]').forEach(function(e){R[e.dataset.r]=e});
+function pad(n){return (n<10?'0':'')+n}
+function eleAt(f){var x=f*(E.length-1),a=Math.floor(x),c=Math.min(a+1,E.length-1);return Math.round(E[a]+(E[c]-E[a])*(x-a))}
+function show(i){var f=cum[i]/TOT,p=M[i];me.setAttribute('cx',p[0]);me.setAttribute('cy',p[1]);halo.setAttribute('cx',p[0]);halo.setAttribute('cy',p[1]);
+  R.lat.textContent=P[i][1].toFixed(5);R.lon.textContent=P[i][0].toFixed(5);R.ele.textContent=eleAt(f)+' m';
+  var s=Math.round(f*1311),h=10,m=30+Math.floor(s/60);h+=Math.floor(m/60);m%=60;R.time.textContent=pad(h)+':'+pad(m)+':'+pad(s%60)+'Z'}
+show(0);
+var hover=false,auto=0,last=null;
+svg.parentNode.addEventListener('pointermove',function(e){var r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,s=Math.min(r.width/vb.width,r.height/vb.height),
+  px=(e.clientX-r.left-(r.width-vb.width*s)/2)/s,py=(e.clientY-r.top-(r.height-vb.height*s)/2)/s,best=0,bd=1e9;
+  M.forEach(function(p,i){var dd=(p[0]-px)*(p[0]-px)+(p[1]-py)*(p[1]-py);if(dd<bd){bd=dd;best=i}});hover=true;show(best)});
+svg.parentNode.addEventListener('pointerleave',function(){hover=false});
+function loop(t){if(!hover&&!reduce){if(last!=null)auto=(auto+(t-last)/9000)%1;var tgt=auto*TOT,i=0;while(i<cum.length-1&&cum[i+1]<tgt)i++;show(i)}last=t;requestAnimationFrame(loop)}
+/* elevation */
+var ech=b.querySelector('.gd-ele .ch'),es=ech.querySelector('svg'),ep=E.map(function(v,i){return [i/(E.length-1)*100,38-(v-37)/(556-37)*34]});
+var ld='M'+ep.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join('L');
+es.querySelector('.l').setAttribute('d',ld);es.querySelector('.f').setAttribute('d',ld+'L100,40L0,40Z');
+
+var scb=ech.querySelector('.bt-scrub'),dot=scb.querySelector('i'),tip=scb.querySelector('em'),eb=b.querySelector('[data-e]');
+ech.addEventListener('pointermove',function(e){var r=ech.getBoundingClientRect(),fx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),i=Math.round(fx*(E.length-1));
+  scb.style.left=(fx*100)+'%';dot.style.top=(ep[i][1]/40*100)+'%';tip.style.top=(ep[i][1]/40*100)+'%';tip.textContent=E[i]+' m';scb.classList.toggle('flip',fx>.7);scb.classList.add('on');eb.textContent=E[i]+' m'});
+ech.addEventListener('pointerleave',function(){scb.classList.remove('on');eb.textContent='556 m'});
+/* clock */
+var ck=b.querySelector('[data-clock]'),ckT=ck.firstChild;
+var dt=b.querySelector('[data-date]').firstChild;
+(function tick(){var d=new Date();dt.nodeValue=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());ckT.nodeValue=pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds());setTimeout(tick,1000-d.getMilliseconds())})();
+/* count-ups */
+function count(e,to,dec){var t0=null;(function f(t){t0=t0||t;var p=Math.min((t-t0)/1500,1);e.textContent=(to*(1-Math.pow(1-p,3))).toFixed(dec);if(p<1)requestAnimationFrame(f)})(performance.now())}
+function start(){b.classList.add('in');if(reduce)return;
+  ln.style.transition='stroke-dashoffset 2.6s cubic-bezier(.4,0,.2,1)';ln.style.strokeDashoffset=0;
+  b.querySelectorAll('[data-count]').forEach(function(e){count(e,parseFloat(e.dataset.count),+e.dataset.dec)});
+  setTimeout(function(){requestAnimationFrame(loop)},2600)}
+if('IntersectionObserver' in window&&!reduce){b.classList.add('anim');var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();start()}},{threshold:.15});io.observe(b)}else start();
+})();
+</script>
+</section>
+
+<p>In detail, a GPX file knows three kinds of data:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tag</th>
+<th>What it is</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waypoint</td>
+<td><code>&lt;wpt&gt;</code></td>
+<td>A single named point</td>
+<td>A fuel station, a viewpoint, a café</td>
+</tr>
+<tr>
+<td>Route</td>
+<td><code>&lt;rte&gt;</code></td>
+<td>A planned list of points to ride through</td>
+<td>A tour you planned at home</td>
+</tr>
+<tr>
+<td>Track</td>
+<td><code>&lt;trk&gt;</code></td>
+<td>The recorded path you actually rode</td>
+<td>Your ride, point by point</td>
+</tr>
+</tbody>
+</table>
+<p>The difference between a <strong>route</strong> and a <strong>track</strong> matters on a motorcycle. A route is the plan: a few points, and the navigation device calculates the roads in between. A track is the record: hundreds or thousands of points, exactly where you were. When you upload a ride to routecam, you need a track.</p>
+<p>Here is how the layers sit inside a GPX file. Click the file to open and close it, and hover a layer to see what it holds:</p>
+<section class="ga" aria-label="Exploded view of a GPX file: file, metadata, track, track segment and track point">
+<style>
+.ga{position:relative;margin:40px 0;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:#060606;background-image:radial-gradient(circle,rgba(255,255,255,.06) 1px,transparent 1.2px);background-size:22px 22px;overflow:hidden;font-family:var(--sans)}
+.ga svg.ga-fig *{vector-effect:non-scaling-stroke}
+.ga svg.ga-fig{display:block;width:100%;height:auto;cursor:pointer;user-select:none}
+.ga .t{fill:#f0f0f0;font-family:var(--mono)}
+.ga .k{fill:#8a8a8a;font-family:var(--mono)}
+.ga .n{fill:var(--neon);font-family:var(--mono)}
+.ga .top{fill:url(#ga-top);stroke:#5a5a5a;stroke-width:1.6;stroke-linejoin:round}
+.ga .sideA{fill:#0b0b0b;stroke:#5a5a5a;stroke-width:1.6;stroke-linejoin:round}
+.ga .sideB{fill:#050505;stroke:#5a5a5a;stroke-width:1.6;stroke-linejoin:round}
+.ga .hatch{fill:url(#ga-h);stroke:none;opacity:.9}
+.ga .sheet{fill:none;stroke:#333;stroke-width:1}
+.ga .inset{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1}
+.ga .strip{fill:rgba(204,255,0,.07)}
+.ga .screw{fill:#0a0a0a;stroke:#4a4a4a;stroke-width:1}
+.ga .floor{fill:none;stroke:#2c2c2c;stroke-width:1;stroke-dasharray:4 5}
+.ga .shadow{fill:#000;opacity:.75}
+.ga .guide{stroke:#444;stroke-width:1;stroke-dasharray:2 5}
+.ga .slot{fill:rgba(204,255,0,.05);stroke:var(--neon);stroke-width:1.2;stroke-dasharray:4 4}
+.ga .cont{fill:none;stroke:#2b2b2b;stroke-width:1}
+.ga .tick{stroke:#4a4a4a;stroke-width:1}
+.ga .lay{transition:opacity .35s,filter .35s}
+.ga.peek .lay:first-of-type .top,.ga.peek .lay:first-of-type .sideA,.ga.peek .lay:first-of-type .sideB{stroke:var(--neon)}
+.ga.peek .lay:first-of-type{filter:drop-shadow(0 0 18px rgba(204,255,0,.28))}
+.ga .hint{fill:var(--neon);font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-anchor:middle;pointer-events:none}
+.ga .lay.hot .top,.ga .lay.hot .sideA,.ga .lay.hot .sideB{stroke:var(--neon)}
+.ga.hovering .lay:not(.hot){opacity:.05!important}
+.ga.hovering .tether,.ga.hovering .guide{opacity:.08!important}
+.ga .lay.hot{filter:drop-shadow(0 0 14px rgba(204,255,0,.25))}
+.ga .co line{stroke:#666;stroke-width:1.4;stroke-dasharray:3 3}
+.ga .co circle{fill:#111;stroke:#666;stroke-width:1.4}
+.ga .co .num{fill:var(--neon);font-family:var(--mono);font-size:13px;text-anchor:middle;dominant-baseline:central}
+.ga .co .ttl{fill:#f2f2f2;font-size:17px;font-weight:600}
+.ga .co .sub{fill:#9a9a9a;font-family:var(--mono);font-size:12.5px}
+.ga .co{transition:opacity .3s;cursor:pointer}
+.ga .co.hot line{stroke:var(--neon)}.ga .co.hot circle{stroke:var(--neon)}
+.ga.hovering .co:not(.hot){opacity:.15!important}
+.ga .route{fill:none;stroke:var(--neon);stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
+.ga .rglow{fill:none;stroke:var(--neon);stroke-width:9;stroke-linejoin:round;stroke-linecap:round;opacity:.35}
+.ga .pin{fill:#fff;stroke:var(--neon);stroke-width:2.4}
+.ga .pulse{fill:none;stroke:var(--neon);stroke-width:1.5}
+.ga .tether{stroke:var(--neon);stroke-width:1.6;stroke-dasharray:2 4;opacity:.8}
+.ga-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a}
+.ga-bar b{color:var(--neon);font-weight:500}
+.ga-btn{font:inherit;letter-spacing:.12em;text-transform:uppercase;color:#000;background:var(--neon);border:0;border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.ga-btn:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(204,255,0,.45)}
+.prose .ga-legend{display:none;list-style:none;margin:0;padding:6px 18px 14px;counter-reset:none}
+.prose .ga-legend li{padding-left:0;min-height:0;margin:8px 0;font-size:14px;line-height:1.4;color:#cfcfcf}
+.prose .ga-legend li:before{content:none}
+.ga-legend b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1c1c1c;color:var(--neon);font-family:var(--mono);font-size:11px;font-weight:500;margin-right:8px}
+.ga-legend span{display:block;margin-left:30px;color:#8a8a8a;font-family:var(--mono);font-size:11.5px}
+@media (max-width:700px){.ga .co{display:none}.prose .ga-legend{display:block}}
+</style>
+<svg class="ga-fig" viewBox="0 0 860 780" role="img" aria-label="A GPX file opening up into its layers">
+<defs>
+<pattern id="ga-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="5" stroke="#2e2e2e" stroke-width="1"/></pattern>
+<linearGradient id="ga-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+<filter id="ga-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="ga-sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<g class="ga-layers"></g><g class="ga-cos"></g></svg>
+<ol class="ga-legend"></ol>
+<div class="ga-bar"><span>Fig. 01 · GPX file · <b class="ga-state">closed</b></span><button class="ga-btn" type="button">Open file</button></div>
+<script>
+(function(){
+var root=document.currentScript.parentNode,svg=root.querySelector('svg'),G=root.querySelector('.ga-layers'),C=root.querySelector('.ga-cos');
+var NS='http://www.w3.org/2000/svg',CX=300,CY=500,K=0.866;
+function iso(x,y,z){return [CX+(x-y)*K,CY+(x+y)*0.5-z]}
+function P(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+function el(tag,attrs,parent,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function box(g,ox,oy,w,d,t,fold){
+  var top=fold?[[ox,oy],[ox+w-fold,oy],[ox+w,oy+fold],[ox+w,oy+d],[ox,oy+d]]:[[ox,oy],[ox+w,oy],[ox+w,oy+d],[ox,oy+d]];
+  var A=[iso(ox,oy+d,t),iso(ox+w,oy+d,t),iso(ox+w,oy+d,0),iso(ox,oy+d,0)],B=[iso(ox+w,oy+(fold||0),t),iso(ox+w,oy+d,t),iso(ox+w,oy+d,0),iso(ox+w,oy+(fold||0),0)];
+  el('polygon',{'class':'sideA',points:P(A)},g);
+  el('polygon',{'class':'sideB',points:P(B)},g);el('polygon',{'class':'hatch',points:P(B)},g);
+  if(t>12)for(var z=5;z<t;z+=5)el('polyline',{'class':'sheet',points:P([iso(ox,oy+d,z),iso(ox+w,oy+d,z),iso(ox+w,oy+(fold||0),z)])},g);
+  if(fold)el('polygon',{'class':'sideB',points:P([iso(ox+w-fold,oy,t),iso(ox+w,oy+fold,t),iso(ox+w,oy+fold,0),iso(ox+w-fold,oy,0)])},g);
+  el('polygon',{'class':'top',points:P(top.map(function(p){return iso(p[0],p[1],t)}))},g);
+  if(fold)el('polygon',{points:P([iso(ox+w-fold,oy,t),iso(ox+w-fold,oy+fold,t),iso(ox+w,oy+fold,t)]),fill:'#242424',stroke:'#5a5a5a','stroke-width':1.6,'stroke-linejoin':'round'},g);
+  return el('g',{transform:'matrix('+K+',0.5,'+(-K)+',0.5,'+(CX+(ox-oy)*K).toFixed(2)+','+(CY+(ox+oy)*0.5-t).toFixed(2)+')'},g);
+}
+function txt(s,x,y,str,cls,size){return el('text',{x:x,y:y,'class':cls,'font-size':(size||11)*1.12,'font-weight':cls==='k'?400:500},s,str)}
+function plate(s,w,d,tag){
+  el('rect',{x:0,y:0,width:w,height:32,'class':'strip'},s);el('rect',{x:5,y:5,width:w-10,height:d-10,rx:3,'class':'inset'},s);
+  [[11,d-11],[w-11,d-11]].forEach(function(p){el('circle',{cx:p[0],cy:p[1],r:2.6,'class':'screw'},s)});
+  txt(s,16,22,tag,'n',12);
+}
+/* real track: Pachyammos -> Mansoura (every 4th point) */
+var RAW='32.58513,35.17089 32.58817,35.17049 32.58950,35.17006 32.58997,35.17076 32.59082,35.17087 32.59238,35.16773 32.59234,35.16517 32.59144,35.16716 32.59107,35.16571 32.59078,35.16330 32.59110,35.16167 32.59169,35.16080 32.59183,35.15966 32.59250,35.16108 32.59360,35.16013 32.59426,35.16128 32.59629,35.16240 32.59953,35.16422 32.60029,35.16391 32.60018,35.16194 32.60009,35.15995 32.60154,35.16027 32.60425,35.16058 32.60506,35.15857 32.60460,35.15671 32.60557,35.15572 32.60447,35.15496 32.60328,35.15288 32.60451,35.15246 32.60425,35.15151 32.60316,35.15058 32.60214,35.14901 32.60277,35.14840 32.60211,35.14687 32.60135,35.14523 32.60373,35.14552 32.60414,35.14403 32.60660,35.14381 32.60742,35.14237 32.61021,35.14202 32.61126,35.14101 32.61157,35.13969 32.61396,35.13972 32.61302,35.14048 32.61326,35.14201 32.61438,35.14395 32.61265,35.14595 32.61339,35.14734 32.61456,35.14762 32.61522,35.14867 32.61580,35.15009 32.61647,35.15183 32.61773,35.15406 32.61688,35.15458 32.61934,35.15582 32.62134,35.16098 32.62232,35.16432 32.62429,35.16583 32.62269,35.16849 32.62062,35.16952 32.62073,35.17207 32.62204,35.17448 32.62284,35.17672 32.62553,35.17864 32.62725,35.17837 32.62809,35.17756 32.63105,35.17871 32.63148,35.18099 32.63355,35.17925 32.63599,35.17801 32.63572,35.17991 32.63449,35.18027 32.63466,35.18121 32.63645,35.18395 32.63586,35.18620 32.63848,35.18972 32.64198,35.19172 32.64313,35.19327';
+var pts=RAW.split(' ').map(function(s){var a=s.split(',');return [+a[0],+a[1]]});
+var lo0=32.58513,lo1=32.64313,la0=35.13969,la1=35.19327;
+var W=300,D=210,IN=20,PW=W-2*IN,PD=D-2*IN;
+var L=[
+ {n:1,ttl:'The file',sub:'route.gpx · plain XML text',z:0},
+ {n:2,ttl:'<metadata>',sub:'name, time, bounds',z:130},
+ {n:3,ttl:'<trk>',sub:'one track = one ride',z:250},
+ {n:4,ttl:'<trkseg>',sub:'the points in order',z:370},
+ {n:5,ttl:'<trkpt>',sub:'lat · lon · ele · time',z:470}
+];
+/* floor */
+var shadow=el('polygon',{'class':'shadow',filter:'url(#ga-sh)',points:P([iso(10,30,-14),iso(W+30,30,-14),iso(W+30,D+40,-14),iso(10,D+40,-14)])},G);
+el('polygon',{'class':'floor',points:P([iso(-36,-36,0),iso(W+36,-36,0),iso(W+36,D+36,0),iso(-36,D+36,0)])},G);
+[[-36,-36],[W+36,-36],[W+36,D+36],[-36,D+36]].forEach(function(c){var a=iso(c[0],c[1],0);el('circle',{cx:a[0],cy:a[1],r:2.5,fill:'#3a3a3a'},G)});
+/* 1 file */
+var g0=el('g',{'class':'lay'},G);var s0=box(g0,0,0,W,D,26,46);
+el('rect',{x:6,y:6,width:W-12,height:D-12,rx:4,'class':'inset'},s0);
+txt(s0,26,64,'GPX','t',44).setAttribute('font-family','var(--sans)');
+txt(s0,28,90,'route.gpx','k',12);
+[116,134,152,170].forEach(function(y,i){el('rect',{x:28,y:y,width:[190,150,210,120][i],height:6,rx:3,fill:'#2a2a2a'},s0)});
+el('rect',{x:28,y:116,width:40,height:6,rx:3,fill:'var(--neon)',opacity:.85},s0);
+var slot=el('rect',{x:IN,y:IN,width:PW,height:PD,rx:3,'class':'slot',opacity:0},s0);
+L[0].g=g0;L[0].anchor=[W,D*0.62,26];
+/* guides */
+var guides=[[IN,IN+PD],[IN+PW,IN+PD],[IN+PW,IN]].map(function(c){return {c:c,l:el('line',{'class':'guide'},G)}});
+/* 2 metadata */
+var g1=el('g',{'class':'lay'},G);var s1=box(g1,IN,IN,PW,PD,8);plate(s1,PW,PD,'<metadata>');
+[['name','Pachyammos → Mansoura'],['time','start of the ride'],['bounds','35.140–35.193 N'],['','32.585–32.643 E']].forEach(function(r,i){txt(s1,18,60+i*21,r[0],'k',11);txt(s1,86,60+i*21,r[1],'t',11)});
+for(var i=0;i<25;i++)el('line',{x1:30+i*8.4,x2:30+i*8.4,y1:146,y2:i%5?151:156,'class':'tick'},s1);
+L[1].g=g1;L[1].anchor=[IN+PW,IN+PD*0.55,8];
+/* 3 track */
+var g2=el('g',{'class':'lay'},G);var s2=box(g2,IN,IN,PW,PD,8);plate(s2,PW,PD,'<trk>');
+txt(s2,18,58,'name','k',11);txt(s2,86,58,'Pachyammos → Mansoura','t',11);
+txt(s2,18,79,'segments','k',11);txt(s2,86,79,'1','t',11);
+for(var i=0;i<6;i++)el('rect',{x:18+i*36,y:92,width:28,height:24,rx:5,fill:i?'#1a1a1a':'rgba(204,255,0,.2)',stroke:i?'#333':'var(--neon)','stroke-width':1.2},s2);
+el('line',{x1:30,x2:242,y1:138,y2:138,stroke:'#555','stroke-width':1.2},s2);
+for(var i=0;i<=10;i++)el('line',{x1:30+i*21.2,x2:30+i*21.2,y1:134,y2:142,'class':'tick'},s2);
+el('rect',{x:30,y:136.5,width:72,height:3,fill:'var(--neon)'},s2);
+txt(s2,30,156,'0:00','k',9);txt(s2,242,156,'21:51','k',9).setAttribute('text-anchor','end');
+L[2].g=g2;L[2].anchor=[IN+PW,IN+PD*0.55,8];
+/* 4 segment with the real route */
+var g3=el('g',{'class':'lay'},G);var s3=box(g3,IN,IN,PW,PD,8);plate(s3,PW,PD,'<trkseg>');
+txt(s3,PW-16,22,'306 points','k',10).setAttribute('text-anchor','end');
+[[84,112,74,36],[84,112,52,24],[84,112,28,12],[196,76,50,26],[196,76,28,13]].forEach(function(c){el('ellipse',{cx:c[0],cy:c[1],rx:c[2],ry:c[3],'class':'cont'},s3)});
+function map(p){return [24+(p[0]-lo0)/(lo1-lo0)*(PW-48),PD-16-(p[1]-la0)/(la1-la0)*(PD-62)]}
+var mp=pts.map(map);
+el('polyline',{'class':'rglow',filter:'url(#ga-blur)',points:P(mp)},s3);
+el('polyline',{'class':'route',points:P(mp)},s3);
+mp.forEach(function(p,i){if(i%3===0)el('circle',{cx:p[0],cy:p[1],r:1.7,fill:'#fff',opacity:.8},s3)});
+el('circle',{cx:mp[0][0],cy:mp[0][1],r:4,fill:'#111',stroke:'var(--neon)','stroke-width':2},s3);
+el('circle',{cx:mp[mp.length-1][0],cy:mp[mp.length-1][1],r:4.5,fill:'var(--neon)'},s3);
+var hp=mp[30];
+var pulse=el('circle',{cx:hp[0],cy:hp[1],r:5,'class':'pulse'},s3);
+el('animate',{attributeName:'r',values:'5;16',dur:'1.8s',repeatCount:'indefinite'},pulse);el('animate',{attributeName:'opacity',values:'.9;0',dur:'1.8s',repeatCount:'indefinite'},pulse);
+el('circle',{cx:hp[0],cy:hp[1],r:5,'class':'pin'},s3);
+L[3].g=g3;L[3].anchor=[IN+PW,IN+PD*0.55,8];
+/* 5 point chip, floating above the highlighted point */
+var PX=IN+hp[0],PY=IN+hp[1],CW=156,CD=112,cx0=PX-CW/2,cy0=PY-CD/2;
+var teth=el('line',{'class':'tether'},G);
+var g4=el('g',{'class':'lay'},G);
+var s4=box(g4,cx0,cy0,CW,CD,8);plate(s4,CW,CD,'<trkpt>');
+[['lat','35.150576'],['lon','32.603164'],['ele','410 m'],['time','10:42:17Z']].forEach(function(r,i){txt(s4,14,50+i*15,r[0],'k',10);txt(s4,52,50+i*15,r[1],'t',10)});
+L[4].g=g4;L[4].anchor=[cx0+CW,cy0+CD*0.5,8];
+/* callouts + legend */
+var leg=root.querySelector('.ga-legend');
+L.forEach(function(l){
+  var c=el('g',{'class':'co'},C);l.co=c;
+  l.line=el('line',{},c);l.dot=el('circle',{r:3.2,fill:'var(--neon)',stroke:'none'},c);
+  l.ring=el('circle',{r:13},c);l.num=el('text',{'class':'num'},c,String(l.n));
+  l.t1=el('text',{'class':'ttl'},c,l.ttl);l.t2=el('text',{'class':'sub'},c,l.sub);
+  var li=document.createElement('li');li.innerHTML='<b>'+l.n+'</b>'+l.ttl.replace(/</g,'&lt;')+'<span>'+l.sub+'</span>';leg.appendChild(li);
+  function on(){if(t<.5)return;root.classList.add('hovering');l.g.classList.add('hot');c.classList.add('hot')}
+  function off(){root.classList.remove('hovering');l.g.classList.remove('hot');c.classList.remove('hot')}
+  [l.g,c,li].forEach(function(e){e.addEventListener('pointerenter',on);e.addEventListener('pointerleave',off)});
+});
+/* animation */
+var MOB=matchMedia('(max-width:700px)').matches,AR=MOB?730/540:780/860;svg.style.aspectRatio=MOB?'540/730':'860/780';
+var t=0,target=0,from=0,t0=0,DUR=3600,vis=true,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var btn=root.querySelector('.ga-btn'),st=root.querySelector('.ga-state'),stTxt='',peek=0,peekT=0;
+var hint=el('text',{'class':'hint',opacity:0},C,'CLICK TO OPEN');
+svg.addEventListener('pointerenter',function(){peekT=1});svg.addEventListener('pointerleave',function(){peekT=0});
+function ease(x){x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function draw(now){
+  var up=1;
+  L.forEach(function(l,i){
+    var k=i===0?1:ease(t*1.45-(i-1)*0.15),bob=(i===0||reduce)?0:Math.sin(now/1100+i*0.9)*3*k,pk0=peek*(1-Math.min(1,t*4)),z=i===0?pk0*10:26+(l.z-26)*k+bob+pk0*10;
+    if(i>0&&k>.5)up++;
+    l.g.setAttribute('transform','translate(0,'+(-z).toFixed(1)+')');
+    if(i>0)l.g.style.opacity=Math.min(1,k*3);
+    var a=iso(l.anchor[0],l.anchor[1],l.anchor[2]+z),lx=610,ly=a[1];
+    l.co.style.opacity=i===0?Math.min(1,t*3):Math.max(0,Math.min(1,(k-.75)/.25));
+    l.co.style.display=t<0.05?'none':'';
+    l.line.setAttribute('x1',a[0]);l.line.setAttribute('y1',a[1]);l.line.setAttribute('x2',lx-16);l.line.setAttribute('y2',ly);
+    l.dot.setAttribute('cx',a[0]);l.dot.setAttribute('cy',a[1]);
+    l.ring.setAttribute('cx',lx);l.ring.setAttribute('cy',ly);l.num.setAttribute('x',lx);l.num.setAttribute('y',ly+.5);
+    l.t1.setAttribute('x',lx+22);l.t1.setAttribute('y',ly-3);l.t2.setAttribute('x',lx+22);l.t2.setAttribute('y',ly+15);
+    l.z_now=z;
+  });
+  var zs=L[3].z_now,zp=L[4].z_now,a=iso(PX,PY,8+zs),b=iso(PX,PY,zp);
+  teth.setAttribute('x1',a[0]);teth.setAttribute('y1',a[1]);teth.setAttribute('x2',b[0]);teth.setAttribute('y2',b[1]);teth.style.opacity=Math.max(0,(zp-zs-20)/60);
+  guides.forEach(function(g){var p=iso(g.c[0],g.c[1],26),q=iso(g.c[0],g.c[1],zs);g.l.setAttribute('x1',p[0]);g.l.setAttribute('y1',p[1]);g.l.setAttribute('x2',q[0]);g.l.setAttribute('y2',q[1]);g.l.style.opacity=Math.min(1,t*2)});
+  slot.setAttribute('opacity',Math.min(1,t*2.5));shadow.style.opacity=.75-.3*t-.2*peek*(1-Math.min(1,t*4));
+  var e=ease(Math.min(1,t*1.2)),fc=iso(W/2,D/2,13),cw=MOB?420:500,ch=cw*AR,c0=[fc[0]-cw/2,fc[1]-ch/2,cw,ch],c1=MOB?[60,30,540,540*AR]:[0,0,860,780];
+  svg.setAttribute('viewBox',c0.map(function(v,j){return (v+(c1[j]-v)*e).toFixed(1)}).join(' '));
+  var pk=peek*(1-Math.min(1,t*4)),hp2=iso(W/2,D/2,26);hint.setAttribute('x',hp2[0]);hint.setAttribute('y',hp2[1]+190);hint.setAttribute('opacity',pk.toFixed(2));root.classList.toggle('peek',pk>.3);
+  var s=t<.03?'closed':(t>.97?'open · 5 / 5 layers':'opening · '+up+' / 5 layers');if(s!==stTxt){stTxt=s;st.textContent=s}
+}
+function loop(now){peek+=(peekT-peek)*0.12;if(vis){var p=reduce?1:Math.min(1,(now-t0)/DUR);t=from+(target-from)*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);draw(now)}requestAnimationFrame(loop)}
+function set(open){from=t;target=open?1:0;t0=performance.now();btn.textContent=open?'Close file':'Open file'}
+btn.addEventListener('click',function(){set(target<0.5)});
+svg.addEventListener('click',function(){set(target<0.5)});
+t0=-1e6;draw(0);requestAnimationFrame(loop);
+if('IntersectionObserver' in window){var first=true;new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis&&first&&es[0].intersectionRatio>.4){first=false;setTimeout(function(){set(true)},500)}},{threshold:[0,.4]}).observe(root)}else set(true);
+})();
+</script>
+</section>
+
+<h3 id="inside-a-track-point">Inside a track point</h3>
+<p>A track is split into segments (<code>&lt;trkseg&gt;</code>), for example when you pause the recording. Each segment is a list of track points (<code>&lt;trkpt&gt;</code>). A single track point usually has:</p>
+<ul>
+<li><strong>Latitude and longitude</strong> in decimal degrees, the position on the earth</li>
+<li><strong>Elevation</strong> (<code>&lt;ele&gt;</code>) in metres</li>
+<li><strong>Time</strong> (<code>&lt;time&gt;</code>) in UTC, written in the ISO 8601 format, for example <code>2026-12-05T10:42:17Z</code></li>
+</ul>
+<p>That is all the core format needs. Speed and distance are not stored for every point: apps calculate them from the distance and time between two points.</p>
+<p>Here is a shortened example of a track from one of my rides in Cyprus:</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;gpx version=&quot;1.1&quot; creator=&quot;RouteCam Tracker&quot;
+     xmlns=&quot;http://www.topografix.com/GPX/1/1&quot;&gt;
+  &lt;trk&gt;
+    &lt;name&gt;Pachyammos → Mansoura&lt;/name&gt;
+    &lt;trkseg&gt;
+      &lt;trkpt lat=&quot;35.150576&quot; lon=&quot;32.603164&quot;&gt;
+        &lt;ele&gt;410&lt;/ele&gt;
+        &lt;time&gt;2026-12-05T10:42:17Z&lt;/time&gt;
+      &lt;/trkpt&gt;
+      &lt;!-- … hundreds more points … --&gt;
+    &lt;/trkseg&gt;
+  &lt;/trk&gt;
+&lt;/gpx&gt;
+</code></pre>
+<p>The coordinates and elevation are real; the time stamp and the creator name are examples.</p>
+<h3 id="extensions-everything-else">Extensions: everything else</h3>
+<p>GPX 1.1 has an <code>&lt;extensions&gt;</code> element. Apps and device makers use it to add their own data, for example heart rate, temperature, cadence or speed from the sensor. Other apps simply ignore extensions they do not know, so the file stays readable everywhere.</p>
+<h2 id="what-gpx-does-not-contain">What GPX does not contain</h2>
+<p>A GPX file is just points and numbers. It has no map, no photos and no video. The map comes from the app that opens the file. That is why the same GPX file looks different in every app, and why routecam can put your ride on a 3D globe next to your video.</p>
+<h2 id="gpx-and-other-formats">GPX and other formats</h2>
+<p>You will come across a few other formats. They all store positions, but for different purposes:</p>
+<ul>
+<li><strong>KML</strong> (Google Earth): made for showing things on a map, with styles, colours and icons</li>
+<li><strong>FIT</strong> (Garmin): a compact binary format from sport watches and bike computers, not readable as text</li>
+<li><strong>TCX</strong> (Garmin): a training format with laps and heart rate</li>
+</ul>
+<p>If an app offers you a choice, GPX is almost always the safest one. Most apps can convert the others to GPX anyway.</p>
+<h2 id="why-the-time-stamp-matters-for-routecam">Why the time stamp matters for routecam</h2>
+<p>For a map, latitude and longitude are enough. For routecam, the <strong>time</strong> in every track point is the important part. Because each point knows when you were there, routecam can match the track to your ride video second by second. In the alignment editor you only need to line up one moment, and the rest of the ride follows.</p>
+<p>That is also why a planned route from a route planner does not work for this. It has no time stamps. You need a recorded track, for example from the free <a href="https://routecam.app/tracker">RouteCam Tracker</a>. How to record one: <a href="/blog/record-gpx-track-motorcycle-android/">How to record a GPX track on your motorcycle</a>.</p>
+<div class="cta-box"><div><h2>Turn your own rides into 3D routes</h2><p>Upload your ride video and GPS track. routecam plays both in sync on a 3D globe, with elevation profile. Free, in your browser.</p></div><a class="btn n" href="https://routecam.app/dashboard?create=1">Upload a ride</a></div>
+<h2 id="rides-made-from-gpx-tracks">Rides made from GPX tracks</h2>
+<p>These rides in Cyprus were all created from real GPX tracks:</p>
+<nav class="routes"><a class="rt" href="/routes/pachyammos-mansoura-tilliria/"><img src="https://i.ytimg.com/vi/jmhFDdXTq_4/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><div><b>Pachyammos → Mansoura</b><span>18 km of Tilliria</span></div></a><a class="rt" href="/routes/kato-pyrgos-tilliria-hinterland/"><img src="https://i.ytimg.com/vi/RTgWrmin4iI/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><div><b>Kato Pyrgos → Tilliria</b><span>10,000 degrees of bends</span></div></a><a class="rt" href="/routes/pissouri-kourion-akrotiri/"><img src="https://i.ytimg.com/vi/qAHh1-UGx3c/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><div><b>Pissouri → Akrotiri</b><span>33 km of coast and ruins</span></div></a></nav>
+<aside class="sources"><h4>Sources</h4><ol><li><a href="https://www.topografix.com/gpx.asp" rel="noopener" target="_blank">TopoGrafix – GPX: the GPS Exchange Format</a></li><li><a href="https://www.topografix.com/gpx_for_developers.asp" rel="noopener" target="_blank">TopoGrafix – GPX for Developers (extensions and namespaces)</a></li><li><a href="https://en.wikipedia.org/wiki/GPS_Exchange_Format" rel="noopener" target="_blank">Wikipedia – GPS Exchange Format</a></li><li><a href="https://logiqx.github.io/gps-wizard/gpx" rel="noopener" target="_blank">GPS Wizard – GPX 1.0 vs 1.1 (speed and course)</a></li><li><a href="https://routecam.app/routes/pachyammos-mansoura-tilliria/" rel="noopener" target="_blank">routecam – route data Pachyammos → Mansoura</a></li></ol></aside>
+<div class="author"><div><b>Maurice Baradari</b> rides, films and records his motorcycle trips in Cyprus and Morocco and builds routecam, the app that turns ride videos and GPS tracks into 3D routes. <a href="/gear/">See my full gear list</a>.</div></div>
+</article>
+<aside class="side"><h4>On this page</h4><ol><li><a href="#gpx-in-one-sentence">GPX in one sentence</a></li><li><a href="#where-gpx-comes-from">Where GPX comes from</a></li><li><a href="#what-a-gpx-file-contains">What a GPX file contains</a></li><li><a href="#what-gpx-does-not-contain">What GPX does not contain</a></li><li><a href="#gpx-and-other-formats">GPX and other formats</a></li><li><a href="#why-the-time-stamp-matters-for-routecam">Why the time stamp matters for routecam</a></li><li><a href="#rides-made-from-gpx-tracks">Rides made from GPX tracks</a></li></ol><h4>Try routecam</h4><a class="btn n" href="https://routecam.app">Open the app</a></aside></div>
+
+
+<h2 class="sec-h">Keep reading</h2><p class="sub">More on this topic, from recording the track to the finished 3D route.</p><div class="grid" style="margin-top:28px"><a class="card" href="/blog/gpx-vs-kml-vs-fit/"><img src="/blog/img/gps-formats-cover.jpg" alt="" loading="lazy"><div><span class="meta"><b>GPS tracking</b> · 16 Dec 2026</span><h3>GPX vs KML vs FIT: which GPS file format should you use?</h3><p>GPX, KML and FIT all store GPS tracks, but they were built for different jobs. What each format is good at, and which one to pick for your rides.</p></div></a><a class="card" href="/blog/record-gpx-track-motorcycle-android/"><img src="/blog/img/gpx-track-hero.jpg" alt="" loading="lazy"><div><span class="meta"><b>GPS tracking</b> · 16 Dec 2026</span><h3>How to record a GPX track on your motorcycle with an Android phone</h3><p>Record a clean GPS track of every ride with your phone, and sync it with your onboard video into a 3D route you can replay.</p></div></a><a class="card" href="/blog/gps-track-straight-lines/"><img src="/blog/img/gps-gap-cover.jpg" alt="" loading="lazy"><div><span class="meta"><b>GPS tracking</b> · 16 Dec 2026</span><h3>Why your GPS track has straight lines (and how to fix it)</h3><p>Your recorded ride cuts corners and jumps across the map in straight lines. The usual causes on Android phones, and the settings that fix them.</p></div></a><a class="card" href="/blog/sync-gps-data-with-video/"><img src="/blog/img/sync-cover.jpg" alt="" loading="lazy"><div><span class="meta"><b>GPS tracking</b> · 16 Dec 2026</span><h3>How to sync GPS data with your motorcycle video</h3><p>Your camera films the ride, your phone records the track. How to bring video and GPS data together, so the position on the map matches the video to the second.</p></div></a><a class="card" href="/blog/pocobob-z-earbuds-under-motorcycle-helmet/"><img src="/blog/img/pocobob-z-helmet.jpg" alt="" loading="lazy"><div><span class="meta"><b>Accessories</b> · 16 Dec 2026</span><h3>Which earbuds are the best under the motorcycle helmet?</h3><p>Most earbuds stick out too far to wear under a full-face helmet. The pocobob Z are 1.8 cm small and sit flush in the ear. What they can do, what they can&#x27;t, and where you are allowed to ride with them.</p></div></a></div>
+</div></main>
+<footer><div class="cols">
+<div><h3>Blog</h3><ul><li><a href="/blog/">All articles</a></li><li><a href="/blog/cameras/">Cameras</a></li><li><a href="/blog/mounts/">Mounts</a></li><li><a href="/blog/accessories/">Accessories</a></li><li><a href="/blog/gps-tracking/">GPS tracking</a></li><li><a href="/blog/trip-reports/">Trip reports</a></li><li><a href="/gear/">My gear</a></li></ul></div>
+<div><h3>Routes</h3><ul><li><a href="/routes/">All routes</a></li><li><a href="/routes/cyprus/">Cyprus</a></li><li><a href="/routes/morocco/">Morocco</a></li></ul></div>
+<div><h3>App</h3><ul><li><a href="https://routecam.app">Open the app</a></li><li><a href="/site/">How it works</a></li><li><a href="https://routecam.app/dashboard?create=1">Upload a ride</a></li><li><a href="https://routecam.app/tracker">Tracker app</a></li></ul></div>
+<div><h3>routecam</h3><ul><li><a href="https://routecam.app/about#routecam">About</a></li><li><a href="https://routecam.app/about#kontakt">Contact</a></li><li><a href="/blog/disclosure/">Affiliate disclosure</a></li><li><a href="https://routecam.app/about#datenschutz">Privacy</a></li><li><a href="https://routecam.app/about#impressum">Legal notice</a></li></ul></div>
+</div><p class="legal">© 2026 routecam · Some links on this site are affiliate links. <a href="/blog/disclosure/">Learn more</a>.</p></footer>
+<script>(function(){var h=document.querySelector('.hd');function f(){h.classList.toggle('sc',scrollY>24)}addEventListener('scroll',f,{passive:true});f();document.querySelectorAll('.vid-fs').forEach(function(b){b.addEventListener('click',function(){var v=b.parentNode.querySelector('video');v.muted=true;v.play();if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()})})})()</script>
+</body>
+</html>
