@@ -288,7 +288,6 @@ export default function AppHeader({ routes, activeRouteId, onSelectRoute, onCrea
             <div className="shrink-0 border-t border-white/10 px-6 py-4 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/40">
               <a href="/routes/" className="hover:text-white/80">Routes</a>
               <a href="/blog/" className="hover:text-white/80">Blog</a>
-              <a href="/gear/" className="hover:text-white/80">Gear</a>
               <Link href="/about#impressum" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Impressum')}</Link>
               <Link href="/about#datenschutz" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Datenschutz')}</Link>
               <Link href="/about#agb" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Nutzungsbedingungen')}</Link>
@@ -415,7 +414,6 @@ function AccountMenu({ variant = 'header' }: { variant?: 'header' | 'bottom' }) 
             <div className="border-t border-white/10 px-4 py-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/40">
               <a href="/routes/" className="hover:text-white/80">Routes</a>
               <a href="/blog/" className="hover:text-white/80">Blog</a>
-              <a href="/gear/" className="hover:text-white/80">Gear</a>
               <Link href="/about#impressum" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Impressum')}</Link>
               <Link href="/about#datenschutz" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Datenschutz')}</Link>
               <Link href="/about#agb" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Nutzungsbedingungen')}</Link>
