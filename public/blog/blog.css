@@ -80,7 +80,9 @@ h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045e
 .prose a:not([class]){color:var(--neon);text-decoration-color:rgba(204,255,0,.45);text-underline-offset:3px;transition:text-decoration-color .2s}
 .prose a:not([class]):hover{text-decoration-color:var(--neon)}
 .prose img{max-width:100%;border-radius:14px;display:block}
-.prose figure{margin:32px 0}.prose figcaption{font-family:var(--mono);font-size:12px;color:#8a8a8a;margin-top:10px}
+.prose figure{margin:32px 0}
+.prose .vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#0d0d0d;border:1px solid rgba(255,255,255,.08)}
+.prose .vid figcaption{margin-top:10px;font-family:var(--mono);font-size:12px;color:#8a8a8a}.prose figcaption{font-family:var(--mono);font-size:12px;color:#8a8a8a;margin-top:10px}
 .prose blockquote{margin:28px 0;padding:4px 0 4px 22px;border-left:2px solid var(--neon);color:#fff}
 .prose code{font-family:var(--mono);font-size:.88em;background:#141414;padding:2px 6px;border-radius:5px}
 .prose pre{background:#0b0b0b;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px 20px;overflow-x:auto;font-size:14px;line-height:1.6;margin:24px 0}
