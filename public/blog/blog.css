@@ -22,7 +22,7 @@ main{padding:140px clamp(16px,4vw,64px) 80px}
 .crumbs a{text-decoration:none}.crumbs a:hover{color:#fff}
 h1{margin:0;font-size:clamp(44px,8.4vw,128px);font-weight:700;letter-spacing:-.05em;line-height:.9}
 h1 span{color:var(--neon)}
-h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045em;max-width:900px;color:var(--neon)}
+h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045em;max-width:900px}
 .lead{margin:28px 0 0;font-size:clamp(17px,1.5vw,22px);line-height:1.5;color:#cfcfcf;max-width:680px}
 .sec-h{font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;margin:90px 0 8px;font-weight:600}
 .sec-h a{text-decoration:none}
@@ -56,7 +56,11 @@ h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045e
 .post{display:grid;grid-template-columns:minmax(0,720px) 260px;gap:64px;margin-top:48px;align-items:start}
 .post-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px}
 .hero-img{width:100%;max-height:560px;object-fit:cover;border-radius:18px;margin-top:40px;display:block}
-.hero-fig{position:relative;margin:40px 0 0}.hero-fig .hero-img{margin-top:0}
+.hero-fig{position:relative;margin:40px 0 0}
+.hero-map .hm{height:clamp(320px,48vw,560px);border-radius:18px;overflow:hidden;background:#161616}
+.hero-map figcaption{z-index:2}
+.hm-dot{width:16px;height:16px;border-radius:50%;background:var(--neon);border:3px solid #111;box-shadow:0 0 16px rgba(204,255,0,.7)}
+.hm .maplibregl-ctrl-attrib{background:rgba(0,0,0,.55)!important;color:#999!important;font-size:10px}.hm .maplibregl-ctrl-attrib a{color:#bbb!important}.hero-fig .hero-img{margin-top:0}
 .hero-stats{display:none}
 .hero-pinned .hero-img{max-height:none}
 .hs{position:absolute;width:0;height:0;z-index:2}
