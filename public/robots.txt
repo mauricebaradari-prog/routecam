@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://routecam.app/sitemap-routes.xml
+Sitemap: https://routecam.app/sitemap-blog.xml

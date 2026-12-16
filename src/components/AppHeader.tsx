@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
-import { Menu, Search, Plus, User, X, Map as MapIcon, LayoutGrid, ArrowLeft, ChevronDown, ChevronRight, Heart, LogOut, Settings, LifeBuoy, Layers, ShieldCheck, Info, SquareUser as UserSquare, Smartphone, ListChecks } from 'lucide-react';
+import { Menu, Search, Plus, User, X, Map as MapIcon, LayoutGrid, ArrowLeft, ChevronDown, ChevronRight, Heart, LogOut, Settings, LifeBuoy, Layers, ShieldCheck, Info, SquareUser as UserSquare, Smartphone, ListChecks, Route as RouteIcon, BookOpen } from 'lucide-react';
 import { useDb } from '@/lib/db';
 import { channelHref, ownerOf } from '@/lib/channels';
 import { useAllRoutes } from '@/lib/userRoutes';
@@ -209,6 +209,8 @@ export default function AppHeader({ routes, activeRouteId, onSelectRoute, onCrea
               <div className="px-3 pt-2 flex flex-col gap-1">
                 <DrawerLink href="/" icon={<MapIcon size={20} />} active={current === 'map'}>{t('Karte')}</DrawerLink>
                 {user && <DrawerLink href="/dashboard" icon={<LayoutGrid size={20} />} active={current === 'dashboard'}>Dashboard</DrawerLink>}
+                <DrawerLink href="/routes/" icon={<RouteIcon size={20} />} plain>Routes</DrawerLink>
+                <DrawerLink href="/blog/" icon={<BookOpen size={20} />} plain>Blog</DrawerLink>
                 <DrawerLink href="/about" icon={<Info size={20} />} active={current === 'about'}>About</DrawerLink>
               </div>
 
@@ -284,6 +286,9 @@ export default function AppHeader({ routes, activeRouteId, onSelectRoute, onCrea
               </>}
             </div>
             <div className="shrink-0 border-t border-white/10 px-6 py-4 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/40">
+              <a href="/routes/" className="hover:text-white/80">Routes</a>
+              <a href="/blog/" className="hover:text-white/80">Blog</a>
+              <a href="/gear/" className="hover:text-white/80">Gear</a>
               <Link href="/about#impressum" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Impressum')}</Link>
               <Link href="/about#datenschutz" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Datenschutz')}</Link>
               <Link href="/about#agb" onClick={leaveWhilePlaying} className="hover:text-white/80">{t('Nutzungsbedingungen')}</Link>
@@ -408,6 +413,9 @@ function AccountMenu({ variant = 'header' }: { variant?: 'header' | 'bottom' }) 
           )}
           {bottom && (
             <div className="border-t border-white/10 px-4 py-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/40">
+              <a href="/routes/" className="hover:text-white/80">Routes</a>
+              <a href="/blog/" className="hover:text-white/80">Blog</a>
+              <a href="/gear/" className="hover:text-white/80">Gear</a>
               <Link href="/about#impressum" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Impressum')}</Link>
               <Link href="/about#datenschutz" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Datenschutz')}</Link>
               <Link href="/about#agb" onClick={e => { setOpen(false); leaveWhilePlaying(e); }} className="hover:text-white/80">{t('Nutzungsbedingungen')}</Link>
@@ -515,15 +523,14 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
   );
 }
 
-function DrawerLink({ href, icon, active, children }: { href: string; icon: React.ReactNode; active?: boolean; children: React.ReactNode }) {
+function DrawerLink({ href, icon, active, plain, children }: { href: string; icon: React.ReactNode; active?: boolean; plain?: boolean; children: React.ReactNode }) {
+  const cls = `flex items-center gap-5 px-3 h-10 rounded-lg text-sm transition-colors ${
+    active ? 'bg-white/10 text-white font-medium' : 'text-white/80 hover:bg-white/5'
+  }`;
+  // plain: static pages outside the Next app (/routes/, /blog/) need a full page load
+  if (plain) return <a href={href} className={cls}>{icon}{children}</a>;
   return (
-    <Link
-      href={href}
-      onClick={leaveWhilePlaying}
-      className={`flex items-center gap-5 px-3 h-10 rounded-lg text-sm transition-colors ${
-        active ? 'bg-white/10 text-white font-medium' : 'text-white/80 hover:bg-white/5'
-      }`}
-    >
+    <Link href={href} onClick={leaveWhilePlaying} className={cls}>
       {icon}
       {children}
     </Link>
