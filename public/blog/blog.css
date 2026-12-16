@@ -77,8 +77,8 @@ h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045e
 .prose{font-size:18px;line-height:1.72;color:#d6d6d6}
 .prose h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.03em;color:#fff;margin:56px 0 14px;line-height:1.15;scroll-margin-top:100px}
 .prose h3{font-size:21px;color:#fff;margin:36px 0 8px;scroll-margin-top:100px}
-.prose a{color:#fff;text-decoration-color:var(--neon);text-underline-offset:3px}
-.prose a:hover{color:var(--neon)}
+.prose a:not([class]){color:var(--neon);text-decoration-color:rgba(204,255,0,.45);text-underline-offset:3px;transition:text-decoration-color .2s}
+.prose a:not([class]):hover{text-decoration-color:var(--neon)}
 .prose img{max-width:100%;border-radius:14px;display:block}
 .prose figure{margin:32px 0}.prose figcaption{font-family:var(--mono);font-size:12px;color:#8a8a8a;margin-top:10px}
 .prose blockquote{margin:28px 0;padding:4px 0 4px 22px;border-left:2px solid var(--neon);color:#fff}
