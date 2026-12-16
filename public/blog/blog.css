@@ -158,7 +158,7 @@ footer .legal{max-width:1080px;margin:40px auto 0;font-size:12px}
 @media (max-width:900px){
 .hd .btn.g{display:none}.wm{gap:8px;font-size:12px;letter-spacing:.32em}.wm .logo-mark{height:22px}
 .btn.n{height:38px;padding:0 16px;font-size:11.5px}
-.post{grid-template-columns:minmax(0,1fr);gap:0}.post>*{min-width:0}.side{position:static;margin-top:48px}
+.post{grid-template-columns:minmax(0,1fr);gap:0}.post>*{min-width:0}.prose table{font-size:14px;table-layout:fixed}.prose th,.prose td{padding:8px 6px;overflow-wrap:anywhere;hyphens:auto}.prose th{letter-spacing:.04em}.side{position:static;margin-top:48px}
 .feat{grid-template-columns:1fr}.feat img,.feat .ph{min-height:0;aspect-ratio:16/9}
 .hs{display:none}.hero-stats{display:none}.hero-fig figcaption{position:static;margin-top:8px;color:#8a8a8a}
 .prod{grid-template-columns:1fr}.prod img,.prod .ph{width:100%;height:220px}
