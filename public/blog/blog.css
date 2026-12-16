@@ -158,9 +158,9 @@ footer .legal{max-width:1080px;margin:40px auto 0;font-size:12px}
 @media (max-width:900px){
 .hd .btn.g{display:none}.wm{gap:8px;font-size:12px;letter-spacing:.32em}.wm .logo-mark{height:22px}
 .btn.n{height:38px;padding:0 16px;font-size:11.5px}
-.post{grid-template-columns:1fr;gap:0}.side{position:static;margin-top:48px}
+.post{grid-template-columns:minmax(0,1fr);gap:0}.post>*{min-width:0}.side{position:static;margin-top:48px}
 .feat{grid-template-columns:1fr}.feat img,.feat .ph{min-height:0;aspect-ratio:16/9}
-.hs{display:none}.hero-stats{position:static;transform:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;margin-top:10px;min-width:0;background:#0d0d0d}.hero-stats dd{font-size:14px}.hero-fig figcaption{position:static;margin-top:8px;color:#8a8a8a}
+.hs{display:none}.hero-stats{display:none}.hero-fig figcaption{position:static;margin-top:8px;color:#8a8a8a}
 .prod{grid-template-columns:1fr}.prod img,.prod .ph{width:100%;height:220px}
 }
 /* bento grid (in article) */
@@ -249,3 +249,4 @@ footer .legal{max-width:1080px;margin:40px auto 0;font-size:12px}
 .bt-get .btn:hover{transform:scale(1.05);box-shadow:0 0 28px rgba(204,255,0,.5)}
 @media (prefers-reduced-motion:reduce){.bento .bt,.bento .bt *{transition:none!important;animation:none!important}}
 .bt-scrub.flip em{left:auto;right:10px}
+.bento>.bt{min-width:0}
