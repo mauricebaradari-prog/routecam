@@ -83,6 +83,16 @@ h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045e
 .prose figure{margin:32px 0}
 .prose .vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#0d0d0d;border:1px solid rgba(255,255,255,.08)}
 .prose .vid figcaption{margin-top:10px;font-family:var(--mono);font-size:12px;color:#8a8a8a}
+.prose .yt{margin:32px 0}.prose .yt-go{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;background:#000;cursor:pointer}
+.prose .yt-go img{width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform .6s,filter .3s;filter:brightness(.8)}
+.prose .yt-go:hover img{transform:scale(1.02);filter:brightness(.95)}
+.prose .yt-play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--neon);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(204,255,0,.45);animation:ytp 2.4s infinite}
+.prose .yt-play svg{width:30px;height:30px;fill:#000;margin-left:4px}
+.prose .yt-go{text-decoration:none}.prose .yt-t{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 16px;text-align:left;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))}
+.prose .yt-t b{display:block;margin-top:6px;color:var(--neon);font-weight:500}
+.prose .yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
+.prose .yt figcaption{margin-top:10px;font-family:var(--mono);font-size:12px;color:#8a8a8a}
+@keyframes ytp{0%{box-shadow:0 0 0 0 rgba(204,255,0,.45)}70%{box-shadow:0 0 0 16px rgba(204,255,0,0)}100%{box-shadow:0 0 0 0 rgba(204,255,0,0)}}
 .prose .vid-w{position:relative}
 .prose .vid-fs{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 13px/1 var(--sans);color:#000;background:var(--neon);padding:10px 14px;border-radius:999px;opacity:.92;transition:opacity .2s,transform .2s}
 .prose .vid-fs:hover{opacity:1;transform:translateY(-1px)}
