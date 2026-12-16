@@ -67,6 +67,7 @@ h1.post-h{font-size:clamp(36px,5.6vw,76px);line-height:.98;letter-spacing:-.045e
 .hs b{display:block;font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#bdbdbd;margin-bottom:2px}
 .hero-pinned .hs{animation:hsIn .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.4s + var(--n)*.18s)}
 @keyframes hsIn{from{opacity:0;transform:translateY(8px)}}
+.hero-fig figcaption a{color:inherit;text-decoration:underline;text-underline-offset:2px}.hero-fig figcaption a:hover{color:var(--neon)}
 .hero-fig figcaption{position:absolute;left:20px;bottom:16px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.7);letter-spacing:.04em}
 .prose{font-size:18px;line-height:1.72;color:#d6d6d6}
 .prose h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.03em;color:#fff;margin:56px 0 14px;line-height:1.15;scroll-margin-top:100px}
