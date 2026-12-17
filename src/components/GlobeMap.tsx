@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
+import { placeLabel } from '@/lib/placeNames';
 import { GripHorizontal, Gauge, Mountain, LocateFixed } from 'lucide-react';
 //  { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -21,7 +22,7 @@ import { mapCamera } from '@/lib/mapCamera';
 import PeaceHand from '@/components/icons/PeaceHand';
 import { createPortal } from 'react-dom';
 import { SHEET_ELEV_H, SHEET_H, sheetPx, phoneLayout, sheetPadding, SPEEDO_H } from '@/lib/mobileSheet';
-import { t, useT } from '@/lib/i18n';
+import { t, useT, useLang } from '@/lib/i18n';
 
 function getDistance(p1: [number, number], p2: [number, number]) {
   const R = 6371e3;
@@ -165,6 +166,7 @@ export default function GlobeMap({
   rideSpeedStats = null,
 }: GlobeMapProps) {
   useT();
+  const lang = useLang(); // pins carry translated labels ("Start"/"Ziel")
   const timeToRouteRef = useRef(timeToRoute);
   const routeToTimeRef = useRef(routeToTime);
   const speedAtRef = useRef(speedAt);
@@ -1139,7 +1141,7 @@ export default function GlobeMap({
         const endCity = route.cities[route.cities.length - 1];
         [startCity, endCity].forEach((city, idx) => {
           const el = document.createElement('div');
-          el.innerHTML = getCityMarkerHTML(idx === 0 ? 'A' : 'B', city.name, idx === 0, idx === 1, route.id, false);
+          el.innerHTML = getCityMarkerHTML(idx === 0 ? 'A' : 'B', placeLabel(city.name), idx === 0, idx === 1, route.id, false);
           // Touch: keine Halbtransparenz (siehe globals.css)
           if (!IS_COARSE()) {
             el.style.opacity = '0.5';
@@ -1172,7 +1174,7 @@ export default function GlobeMap({
       updateInactiveRoutes(mapRef.current).then(() => cullMarkersRef.current());
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on purpose only when these values change; the map functions it calls are recreated on every render
-  }, [routes, cities, mapStyle]);
+  }, [routes, cities, mapStyle, lang]);
 
   // Zoomed out: replace the other rides (lines, pins, previews) by bubbles with the number of rides.
   // Clicking a bubble zooms in until its rides are visible again.
@@ -1243,7 +1245,7 @@ export default function GlobeMap({
     const activeRoute = routes?.find(r => r.cities.length === cities.length && r.cities.every((c, i) => c.id === cities[i].id));
     rebuildMarkers(map, cities, activeRoute?.id);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on purpose only when these values change; the map functions it calls are recreated on every render
-  }, [isAnimating]);
+  }, [isAnimating, lang]);
 
   // ── 3. Cities update ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -1603,7 +1605,7 @@ export default function GlobeMap({
         if (i !== 0 && i !== cs.length - 1) return;
         const label = i === 0 ? 'A' : 'B';
         const el = document.createElement('div');
-        el.innerHTML = getCityMarkerHTML(label, city.name, i === 0, i === cs.length - 1, activeRouteId, isAnimating);
+        el.innerHTML = getCityMarkerHTML(label, placeLabel(city.name), i === 0, i === cs.length - 1, activeRouteId, isAnimating);
         if (i === 0) {
           el.style.cursor = 'pointer';
           el.addEventListener('click', () => {

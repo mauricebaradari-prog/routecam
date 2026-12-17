@@ -7,6 +7,12 @@ import type { RouteConfig } from '@/hooks/useEditorState';
 //
 // Stored in routes.place_names (database), read from the store in lib/db.ts.
 import { db } from '@/lib/db';
+import { t } from '@/lib/i18n';
+
+/** Default point names of a track ride ("Start"/"Ziel", stored in German) in the UI language. */
+export function placeLabel(name: string): string {
+  return name === 'Start' || name === 'Ziel' ? t(name) : name;
+}
 
 export interface PlaceNames { start?: string; end?: string; title?: string }
 type PlaceNameMap = Record<string, PlaceNames>;
@@ -59,5 +65,6 @@ export function applyPlaceNamesAll(routes: RouteConfig[]): RouteConfig[] {
 
 /** Original (unchanged) start/end names of a route – for placeholders in the edit dialog. */
 export function originalPlaceNames(route: RouteConfig): { start: string; end: string } {
-  return route.placeOriginal ?? { start: route.cities[0]?.name ?? '', end: route.cities[route.cities.length - 1]?.name ?? '' };
+  const o = route.placeOriginal ?? { start: route.cities[0]?.name ?? '', end: route.cities[route.cities.length - 1]?.name ?? '' };
+  return { start: placeLabel(o.start), end: placeLabel(o.end) };
 }

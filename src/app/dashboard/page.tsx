@@ -15,7 +15,7 @@ import type { RouteConfig } from '@/hooks/useEditorState';
 import { haversineDistance } from '@/lib/geo';
 import { useAllRoutes, deleteRoute, routeFromTrack, saveUserRoute } from '@/lib/userRoutes';
 import { announceRideCreated, deferRideCreated } from '@/lib/rideCreated';
-import { placeNamesOf, setPlaceNames, originalPlaceNames } from '@/lib/placeNames';
+import { placeNamesOf, setPlaceNames, originalPlaceNames, placeLabel } from '@/lib/placeNames';
 import { useYouTubeDuration } from '@/lib/youtubeDuration';
 import AppHeader from '@/components/AppHeader';
 import CreateRideModal, { type NewRide } from '@/components/CreateRideModal';
@@ -125,8 +125,8 @@ function buildRows(routes: RouteConfig[]): RouteRow[] {
     return {
       index: index + 1,
       route,
-      start: cities[0]?.name ?? '–',
-      end: cities[cities.length - 1]?.name ?? '–',
+      start: cities[0] ? placeLabel(cities[0].name) : '–',
+      end: cities.length ? placeLabel(cities[cities.length - 1].name) : '–',
       distanceKm,
       climbM,
       speed: rideSpeed(route.estimated ? undefined : route.timeline),
