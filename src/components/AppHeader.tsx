@@ -372,6 +372,7 @@ function AccountMenu({ variant = 'header' }: { variant?: 'header' | 'bottom' }) 
                 </div>
               </div>
               <div className="py-1.5">
+                <MenuLink href="/" icon={<MapIcon size={16} />} onClick={() => setOpen(false)}>{t('Karte')}</MenuLink>
                 <MenuLink href={channelHref(user.id)} icon={<UserSquare size={16} />} onClick={() => setOpen(false)}>{t('Mein Kanal')}</MenuLink>
                 <MenuLink href="/dashboard" icon={<LayoutGrid size={16} />} onClick={() => setOpen(false)}>Dashboard</MenuLink>
                 <MenuLink href="/settings" icon={<Settings size={16} />} onClick={() => setOpen(false)}>{t('Einstellungen')}</MenuLink>
