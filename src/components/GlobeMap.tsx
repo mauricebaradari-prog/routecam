@@ -59,6 +59,8 @@ interface GlobeMapProps {
   showVelocity?: boolean;
   useGpsTrace?: boolean;
   onSeek?: (progress: number) => void;
+  /** click on the route line: jump there and play */
+  onSeekPlay?: (progress: number) => void;
   comments?: RouteComment[]; // timed comments of the active route, shown as avatars on the line
   activeCommentIds?: string[]; // comments the vehicle is near – their bubbles are shown
   overlapBadges?: { progress: number; count: number; names: string[] }[]; // stretches other rides share
@@ -149,6 +151,7 @@ export default function GlobeMap({
   showVelocity = true,
   useGpsTrace = false,
   onSeek,
+  onSeekPlay,
   comments = [],
   focus = null,
   activeCommentIds = [],
@@ -245,6 +248,7 @@ export default function GlobeMap({
   likeMarksRef.current = likeMarks ?? [];
   const likeMarkersRef = useRef<maplibregl.Marker[]>([]);
   const onSeekRef = useRef(onSeek);
+  const onSeekPlayRef = useRef(onSeekPlay);
   const onBackgroundClickRef = useRef(onBackgroundClick);
   const onPoint1ProjectedRef = useRef(onPoint1Projected);
   onPoint1ProjectedRef.current = onPoint1Projected;
@@ -252,6 +256,7 @@ export default function GlobeMap({
   // deselecting by clicking the map keeps the current camera (no fly-out to the overview)
   const keepCameraRef = useRef(false);
   onSeekRef.current = onSeek;
+  onSeekPlayRef.current = onSeekPlay;
   const commentMarkersRef = useRef<{ id: string; marker: maplibregl.Marker; el: HTMLDivElement; progress: number }[]>([]);
   const activeCommentIdsRef = useRef<string[]>(activeCommentIds);
 
@@ -691,7 +696,7 @@ export default function GlobeMap({
         // follow the vehicle again (pressing the map had detached the camera)
         setFollowDetached(false);
         initialCameraRef.current = null;
-        onSeekRef.current(hit.progress);
+        (onSeekPlayRef.current ?? onSeekRef.current)(hit.progress);
       });
       map.on('zoomend', () => updateClustersRef.current());
       map.on('moveend', () => updateClustersRef.current());

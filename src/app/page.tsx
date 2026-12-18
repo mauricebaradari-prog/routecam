@@ -363,6 +363,7 @@ export default function Home() {
           rideSpeedStats={rideSpeedStats}
           durationSeconds={state.durationSeconds}
           onSeek={p => handleSeek(sync.toVideo(p))}
+          onSeekPlay={p => { handleSeek(sync.toVideo(p)); if (!state.isAnimating) startAnimation(); }}
           comments={routeComments}
           likeMarks={routeLikes}
           focus={focus}
