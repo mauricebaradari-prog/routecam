@@ -42,7 +42,7 @@ export default function GeoFilesHelp({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-8">
+        <div className="flex-1 overflow-y-auto scrollbar-hide px-6 py-6 flex flex-col gap-8">
           {/* 1. what it is – a track of points */}
           <section className="grid md:grid-cols-[1fr_1.1fr] gap-6 items-center">
             <div className="flex flex-col gap-3 text-sm leading-relaxed text-white/70">
