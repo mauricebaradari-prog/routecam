@@ -496,6 +496,19 @@ button{font-family:inherit}
 .arrive h2{font-size:clamp(40px,6vw,72px);font-weight:600;letter-spacing:-.045em;line-height:1}
 .arrive p{margin:10px 0 22px;font-size:16px;font-weight:500;color:#cfcfcf}
 
+/* Creator-Angabe unten rechts, nur während der Drohnenfahrt sichtbar */
+.hero-credit{position:absolute;right:var(--pad);bottom:clamp(40px,6vh,64px);z-index:3;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:var(--pill);background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease,visibility 0s linear 1.2s,border-color .2s}
+.hero-credit.on{opacity:1;visibility:visible;transform:none;transition:opacity 1.2s ease,transform 1.2s ease,visibility 0s,border-color .2s}
+.hero-credit:hover{border-color:var(--neon)}
+.hc-txt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;text-align:right}
+.hc-txt b{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.hc-txt small{font-size:11.5px;color:#cfcfcf}
+.hc-av{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.85)}
+.hc-ig{width:22px;height:22px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8}
+.hc-ig .dot{fill:currentColor;stroke:none}
+.hero-credit:hover .hc-ig{color:var(--neon)}
+@media (max-width:767px){.hero-credit{top:72px;bottom:auto;gap:9px;padding:4px 6px 4px 12px}.hc-txt b{font-size:11.5px}.hc-txt small{font-size:10.5px}.hc-av{width:32px;height:32px}.hc-ig{width:18px;height:18px;margin-right:4px}}
+@media (prefers-reduced-motion:reduce){.hero-credit,.hero-credit.on{transition:none}}
 /* ---------- 9 · Fußnoten + Footer ---------- */
 .notes{padding:clamp(64px,8vw,104px) 0 40px}
 .notes ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:11.5px;color:var(--text-2);max-width:900px}
@@ -760,6 +773,7 @@ html.embed-ride body{background:#000}
 <!-- ===== 1 · Hero: Vollbild-Video, Logo + Claim unten links, Badges, Pause ===== -->
 <section class="hero">
   <div class="hero-videos" aria-hidden="true"><video class="hero-video on" poster="media/hero-1-poster.jpg" muted playsinline preload="auto"></video><video class="hero-video" poster="media/hero-2-poster.jpg" muted playsinline preload="auto"></video></div>
+  <a class="hero-credit" id="heroCredit" href="https://www.instagram.com/pertandreev/" target="_blank" rel="noopener" aria-label="Drone video by Petr Andreev (@pertandreev) on Instagram"><span class="hc-txt"><b>Petr Andreev</b><small>FPV drone pilot</small></span><img class="hc-av" src="media/pertandreev.jpg" alt="" width="40" height="40" loading="lazy"><svg class="hc-ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" class="dot"/></svg></a>
   <div class="hero-content">
     <h1 class="hero-logo">routecam.<span>app</span></h1>
     <p class="hero-desc">Connect your ride video with your GPS track, and RouteCam plays both back in perfect sync: <b>the road in the video, your route on the 3D globe, elevation and speed live alongside.</b> Free, right in your browser.</p>
@@ -1063,7 +1077,7 @@ html.embed-ride body{background:#000}
   <nav class="ft-seo" aria-label="Motorcycle routes">
     <div class="seo-head"><h2><a href="https://routecam.app/routes/">Motorcycle routes</a></h2><p><a href="https://routecam.app/routes/cyprus/">Cyprus</a><a href="https://routecam.app/routes/morocco/">Morocco</a><a href="https://routecam.app/routes/">All routes →</a></p></div>
     <div class="seo-grid"><div class="seo-col"><p class="seo-c"><a href="https://routecam.app/routes/cyprus/">Cyprus</a></p><h3><a href="https://routecam.app/routes/cyprus/limassol-coast/">Limassol coast</a></h3><ul><li><a href="https://routecam.app/routes/pissouri-kourion-akrotiri/">Pissouri → Akrotiri</a></li><li><a href="https://routecam.app/routes/akrotiri-salt-lake-ladys-mile/">Akrotiri → Lady’s Mile</a></li></ul></div><div class="seo-col"><p class="seo-c"><a href="https://routecam.app/routes/cyprus/">Cyprus</a></p><h3><a href="https://routecam.app/routes/cyprus/tilliria/">Tilliria</a></h3><ul><li><a href="https://routecam.app/routes/kato-pyrgos-tilliria-hinterland/">Kato Pyrgos → Tilliria</a></li><li><a href="https://routecam.app/routes/pachyammos-mansoura-tilliria/">Pachyammos → Mansoura</a></li><li><a href="https://routecam.app/routes/tilliria-forest-mountain-road/">Tilliria forest road</a></li></ul></div><div class="seo-col"><p class="seo-c"><a href="https://routecam.app/routes/morocco/">Morocco</a></p><h3><a href="https://routecam.app/routes/morocco/high-atlas/">High Atlas</a></h3><ul><li><a href="https://routecam.app/routes/zerkten-imouzzer-tichka-n9/">Zerkten → Imouzzer Tichka</a></li><li><a href="https://routecam.app/routes/tichka-telouet-p1506/">Tizi n’Tichka → Telouet</a></li></ul></div><div class="seo-col"><p class="seo-c"><a href="https://routecam.app/routes/morocco/">Morocco</a></p><h3><a href="https://routecam.app/routes/morocco/ounila-valley/">Ounila valley</a></h3><ul><li><a href="https://routecam.app/routes/ounila-valley-tajeguite/">Tajeguite</a></li><li><a href="https://routecam.app/routes/ounila-valley-assaka/">Assaka</a></li><li><a href="https://routecam.app/routes/ounila-valley-tizgui-nbarda/">Assaka → Tizgui N’Barda</a></li></ul></div><div class="seo-col"><p class="seo-c"><a href="https://routecam.app/routes/morocco/">Morocco</a></p><h3><a href="https://routecam.app/routes/morocco/dades-valley/">Dadès valley</a></h3><ul><li><a href="https://routecam.app/routes/dades-gorge-ait-youl-tamelalt/">Dadès Gorge</a></li><li><a href="https://routecam.app/routes/dades-valley-tamelalt-sidi-daoud/">Tamelalt → Sidi Daoud</a></li></ul></div><div class="seo-col"><p class="seo-c"><a href="https://routecam.app/routes/morocco/">Morocco</a></p><h3><a href="https://routecam.app/routes/morocco/upper-dades-valley/">Upper Dadès valley</a></h3><ul><li><a href="https://routecam.app/routes/dades-valley-msemrir/">Up to M’Semrir</a></li><li><a href="https://routecam.app/routes/upper-dades-valley-tilout-tidrite/">Tilout → Tidrite</a></li></ul></div></div>
-    <p class="seo-credits">Footage via Pexels: <a href="https://www.pexels.com/video/41433225/" rel="noopener">Tom Shutkin</a>, <a href="https://www.pexels.com/video/5052774/" rel="noopener">Pavel Danilyuk</a>, <a href="https://www.pexels.com/video/18602997/" rel="noopener">Ricardo Perez</a></p>
+    <p class="seo-credits">Footage via Pexels: <a href="https://www.pexels.com/video/41433225/" rel="noopener">Tom Shutkin</a>, <a href="https://www.pexels.com/video/5052774/" rel="noopener">Pavel Danilyuk</a>, <a href="https://www.pexels.com/video/18602997/" rel="noopener">Ricardo Perez</a> · FPV drone footage: <a href="https://www.instagram.com/pertandreev/" target="_blank" rel="noopener">Petr Andreev (@pertandreev)</a></p>
     <p class="seo-bar"><span>© 2026 RouteCam</span><span>Ride videos on a 3D globe</span></p>
   </nav>
 </footer>
@@ -1075,11 +1089,12 @@ html.embed-ride body{background:#000}
   var hero=(function(){
     var list=['media/hero-1.mp4','media/hero-drone.mp4','media/hero-2.mp4'];
     var vids=[].slice.call(document.querySelectorAll('.hero-video')),A=vids[0],B=vids[1],idx=0,fading=false,paused=reduce;
+    var cr=document.getElementById('heroCredit');function credit(v){if(cr)cr.classList.toggle('on',/hero-drone/.test(v.getAttribute('src')||''))}
     function play(v){var p=v.play();if(p&&p.catch)p.catch(function(){})}
-    A.src=list[0];B.src=list[1%list.length];
+    A.src=list[0];B.src=list[1%list.length];credit(A);
     function next(){
       if(fading||paused)return;fading=true;
-      B.currentTime=0;play(B);B.classList.add('on');A.classList.remove('on');
+      B.currentTime=0;play(B);B.classList.add('on');A.classList.remove('on');credit(B);
       setTimeout(function(){
         A.pause();var t=A;A=B;B=t;idx=(idx+1)%list.length;
         B.src=list[(idx+1)%list.length];B.load();fading=false;
