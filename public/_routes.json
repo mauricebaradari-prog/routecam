@@ -4,8 +4,7 @@
     "/",
     "/index.html",
     "/channel",
-    "/channel.html",
-    "/api/*"
+    "/channel.html"
   ],
   "exclude": []
 }
