@@ -273,3 +273,18 @@ body.is-dragging iframe {
   .rc-404-route { animation: none; stroke-dashoffset: 0; }
   .rc-404-pulse { animation: none; opacity: 0; }
 }
+
+/* Open ride: a short light runs along the whole line, start → end, over and over */
+.rc-route-pulse {
+  stroke-dasharray: 0.06 1.06;
+  stroke-dashoffset: 0.06;
+  animation: rc-route-pulse 3.2s linear infinite;
+  pointer-events: none;
+}
+@keyframes rc-route-pulse {
+  from { stroke-dashoffset: 0.06; }
+  to { stroke-dashoffset: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-route-pulse { animation: none; stroke-dasharray: none; opacity: 0; }
+}

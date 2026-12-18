@@ -563,6 +563,7 @@ export default function GlobeMap({
   const distanceTextRef = React.useRef<HTMLSpanElement>(null);
   const distanceTimeRef = React.useRef<HTMLSpanElement>(null);
   const fullSvgPathRef = React.useRef<SVGPathElement>(null);
+  const pulseSvgPathRef = React.useRef<SVGPathElement>(null); // light that runs along the open ride, start → end, endlessly
   const inactiveSvgPathRef = React.useRef<SVGPathElement>(null);
   const svgPathRef = React.useRef<SVGPathElement>(null);
   // road course per waypoint pair – built-in rides are bundled, see lib/roadGeometry.ts
@@ -777,8 +778,10 @@ export default function GlobeMap({
           if (fullSvgPathRef.current) {
              if (screenPts.length > 0) {
                fullSvgPathRef.current.setAttribute('d', screenPts.join(' '));
+               pulseSvgPathRef.current?.setAttribute('d', screenPts.join(' '));
              } else {
                fullSvgPathRef.current.setAttribute('d', '');
+               pulseSvgPathRef.current?.setAttribute('d', '');
              }
           }
 
@@ -1727,6 +1730,7 @@ export default function GlobeMap({
         <path ref={fullSvgPathRef} fill="none" stroke={animationProgress === 0 || coarsePointer ? routeColor : 'rgba(255, 255, 255, 0.3)'} strokeWidth={routeWidth * 1.5 + 2} strokeLinecap="round" strokeLinejoin="round" />
         <path ref={inactiveSvgPathRef} fill="none" stroke={routeColor} strokeWidth={routeWidth * 1.5 + 2} strokeLinecap="round" strokeLinejoin="round" opacity={coarsePointer ? 1 : 0.5} />
         <path ref={svgPathRef} fill="none" stroke="url(#routeGrad)" strokeWidth={routeWidth * 1.5} strokeLinecap="round" strokeLinejoin="round" style={{ filter: coarsePointer ? undefined : 'drop-shadow(0 0 8px rgba(204,255,0,0.8))' }} />
+        <path ref={pulseSvgPathRef} className="rc-route-pulse" pathLength={1} fill="none" stroke="#FFFFFF" strokeWidth={routeWidth * 1.5 + 1} strokeLinecap="round" strokeLinejoin="round" style={{ filter: coarsePointer ? undefined : 'drop-shadow(0 0 6px rgba(204,255,0,0.9))' }} />
       </svg>
       <div 
         ref={vehicleDotRef}

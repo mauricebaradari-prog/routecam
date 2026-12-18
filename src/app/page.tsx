@@ -204,6 +204,27 @@ export default function Home() {
     setTimeout(waitForVideo, 300);
   }
 
+  // Click on a ride's line in the overview: open the ride, seek the video to that point and play.
+  function playRouteAt(route: RouteConfig, progress: number) {
+    setActiveRoute(route.id);
+    setFocus({ routeId: route.id, progress });
+    let tries = 0;
+    const waitForVideo = () => {
+      const yt = window.__YT_PLAYER;
+      if (yt?.seekTo && yt.getIframe?.()?.isConnected && yt.getVideoData?.()?.video_id === route.videoId) {
+        setTimeout(() => {
+          const v = syncMapper(route).toVideo(progress);
+          set('animationProgress', v);
+          window.__IS_SCRUBBING = true;
+          yt.seekTo(v * (route.durationSeconds || 2056), true);
+          setTimeout(() => { window.__IS_SCRUBBING = false; }, 500);
+          if (!window.__EDITOR_STATE?.isAnimating) startAnimation();
+        }, 500);
+      } else if (++tries < 80) setTimeout(waitForVideo, 150);
+    };
+    setTimeout(waitForVideo, 300);
+  }
+
   // Notification click while the map is open: fly from the current view to the ride / the
   // commented spot and stay paused there (no page reload, no playback).
   const openRideRef = useRef<(routeId: string, seconds?: number) => void>(() => {});
@@ -364,7 +385,7 @@ export default function Home() {
           durationSeconds={state.durationSeconds}
           onSeek={p => handleSeek(sync.toVideo(p))}
           onSeekPlay={p => { handleSeek(sync.toVideo(p)); if (!state.isAnimating) startAnimation(); }}
-          onRoutePointPlay={(id, p) => { const r = state.routes.find(x => x.id === id); if (r) jumpToRouteAt(r, p, true); }}
+          onRoutePointPlay={(id, p) => { const r = state.routes.find(x => x.id === id); if (r) playRouteAt(r, p); }}
           comments={routeComments}
           likeMarks={routeLikes}
           focus={focus}

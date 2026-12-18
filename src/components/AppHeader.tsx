@@ -481,7 +481,7 @@ function BuildStamp() {
   }, [iso]);
   if (!sha && !iso) return null;
   return (
-    <span className="hidden sm:block text-[9px] leading-none text-white/35 tabular-nums mt-0.5 pl-0.5">
+    <span className="hidden sm:block text-[9px] leading-none text-white/35 tabular-nums -mt-0.5 pl-[39px]">
       v {when}{when && sha ? ' · ' : ''}{sha}
     </span>
   );
