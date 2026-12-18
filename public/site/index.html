@@ -1073,7 +1073,7 @@ html.embed-ride body{background:#000}
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Hero: Videos aus hero/web wechseln sich mit Überblendung ab */
   var hero=(function(){
-    var list=['media/hero-1.mp4','media/hero-2.mp4'];
+    var list=['media/hero-1.mp4','media/hero-drone.mp4','media/hero-2.mp4'];
     var vids=[].slice.call(document.querySelectorAll('.hero-video')),A=vids[0],B=vids[1],idx=0,fading=false,paused=reduce;
     function play(v){var p=v.play();if(p&&p.catch)p.catch(function(){})}
     A.src=list[0];B.src=list[1%list.length];
