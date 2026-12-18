@@ -267,6 +267,50 @@ footer{padding:40px clamp(16px,4vw,64px);color:#6b7280;font-size:12px;border-top
 }
 @media (prefers-reduced-motion:reduce){.ch{opacity:1}}
 </style>
+<script>/* DEM-Fix: AWS-Terrarium-Kacheln mit Lücken ("keine Daten") aus der gröberen Elternkachel auffüllen */
+function rcDem(){
+  if(window.__rcDem||!window.maplibregl)return;window.__rcDem=1;
+  var cache={};
+  function load(u,sig,keep){
+    if(!keep){return fetch(u,{signal:sig}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(createImageBitmap).then(function(b){var c=new OffscreenCanvas(256,256),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);return g.getImageData(0,0,256,256).data})}
+    if(!cache[u])cache[u]=fetch(u,{signal:sig}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(createImageBitmap).then(function(b){
+      var c=new OffscreenCanvas(256,256),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);return g.getImageData(0,0,256,256).data;
+    }).catch(function(e){delete cache[u];throw e});
+    return cache[u];
+  }
+  function el(d,i){return d[i]*256+d[i+1]+d[i+2]/256-32768}
+  function nod(d,i){return d[i]===0&&d[i+1]===0&&d[i+2]===0}
+  maplibregl.addProtocol('demfix',function(p,ac){
+    var u=p.url.replace('demfix://','https://'),m=u.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/);
+    return load(u,ac.signal).then(function(d){
+      var bad=0;for(var i=0;i<d.length;i+=4)if(nod(d,i))bad++;
+      var out=new Uint8ClampedArray(d);
+      function done(){var c=new OffscreenCanvas(256,256);c.getContext('2d').putImageData(new ImageData(out,256,256),0,0);return c.convertToBlob({type:'image/png'}).then(function(b){return b.arrayBuffer()}).then(function(a){return{data:a}})}
+      if(!bad||!m)return done();
+      var z=+m[1],x=+m[2],y=+m[3];
+      function fill(k){
+        if(k>4||z-k<0)return done();
+        var s=1<<k,pz=z-k,px=x>>k,py=y>>k,ox=(x-(px<<k))*256/s,oy=(y-(py<<k))*256/s;
+        var pu=u.replace(/\/\d+\/\d+\/\d+\.png$/,'/'+pz+'/'+px+'/'+py+'.png');
+        return load(pu,undefined,1).then(function(q){
+          var left=0;
+          for(var yy=0;yy<256;yy++)for(var xx=0;xx<256;xx++){
+            var i=(yy*256+xx)*4;if(!nod(out,i))continue;
+            var fx=Math.min(255,Math.max(0,ox+(xx+.5)/s-.5)),fy=Math.min(255,Math.max(0,oy+(yy+.5)/s-.5));
+            var x0=Math.floor(fx),y0=Math.floor(fy),x1=Math.min(255,x0+1),y1=Math.min(255,y0+1),tx=fx-x0,ty=fy-y0;
+            var a=(y0*256+x0)*4,b=(y0*256+x1)*4,c=(y1*256+x0)*4,e=(y1*256+x1)*4;
+            if(nod(q,a)||nod(q,b)||nod(q,c)||nod(q,e)){left++;continue}
+            var h=(el(q,a)*(1-tx)+el(q,b)*tx)*(1-ty)+(el(q,c)*(1-tx)+el(q,e)*tx)*ty+32768;
+            out[i]=Math.floor(h/256);out[i+1]=Math.floor(h)%256;out[i+2]=Math.floor((h-Math.floor(h))*256);
+          }
+          return left?fill(k+1):done();
+        }).catch(function(){return done()});
+      }
+      return fill(1);
+    });
+  });
+}
+</script>
 </head>
 <body>
 <header class="hd">
@@ -528,11 +572,11 @@ function rcMain(D){
   /* Linke Spalte freihalten: Kamera-Mitte nach rechts verschieben */
   function pad(){var w=innerWidth;return w>900?{left:Math.min(620,w*.44)+40,right:300,top:60,bottom:40}:{left:0,right:0,top:120,bottom:Math.round(innerHeight*.45)}}
 
-  var map=new maplibregl.Map({container:'map',interactive:false,attributionControl:{compact:true},pixelRatio:Math.min(window.devicePixelRatio||1,LOW?1.25:2),fadeDuration:LOW?0:300,
+  var map=new (rcDem(),maplibregl.Map)({container:'map',interactive:false,attributionControl:{compact:true},pixelRatio:Math.min(window.devicePixelRatio||1,LOW?1.25:2),fadeDuration:LOW?0:300,
     style:{version:8,
       sources:{
-        dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14,attribution:'Terrain: Mapzen / AWS Open Data'},
-        hs:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14},
+        dem:{type:'raster-dem',tiles:['demfix://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14,attribution:'Terrain: Mapzen / AWS Open Data'},
+        hs:{type:'raster-dem',tiles:['demfix://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:14},
         omt:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenStreetMap-Mitwirkende, OpenFreeMap'}
       },
       glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
