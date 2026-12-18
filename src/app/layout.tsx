@@ -16,24 +16,28 @@ const TITLE = "RouteCam – Fahrvideos auf dem 3D-Globus";
 const DESCRIPTION =
   "Fahrvideo und GPS-Strecke synchron: Während das YouTube-Video läuft, fährt die Route über einen 3D-Globus mit Höhenprofil. Kostenlos, im Browser, ohne Download.";
 const SITE = "https://routecam.app";
-const OG_IMAGE = `${SITE}/og-image.jpg`;
+const OG_IMAGE = `${SITE}/og-share.jpg`;
+// Link previews (WhatsApp, Instagram, X …): same card as the /site landing page
+const SHARE_TITLE = "RouteCam – Your ride. In 3D.";
+const SHARE_DESCRIPTION =
+  "Turn your ride videos into interactive 3D journeys: video, GPS route on a 3D globe, elevation and speed, perfectly in sync. Free, right in your browser.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     url: `${SITE}/`,
     siteName: "RouteCam",
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "RouteCam" }],
-    locale: "de_DE",
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "RouteCam: a motorcycle ride on a coastal road, headline routecam.app" }],
+    locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     images: [OG_IMAGE],
   },
 };
