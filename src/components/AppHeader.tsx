@@ -17,7 +17,7 @@ import Onboarding from '@/components/Onboarding';
 import SignupWall from '@/components/SignupWall';
 import { requireAccount } from '@/lib/signupWall';
 import { useAuth } from '@/lib/auth';
-import { t, rich, useT } from '@/lib/i18n';
+import { t, rich, useT, locale } from '@/lib/i18n';
 import { openConsent } from '@/lib/consent';
 import UserAvatar from '@/components/UserAvatar';
 import { consentCopy } from '@/components/ConsentBanner';
@@ -108,8 +108,9 @@ export default function AppHeader({ routes, activeRouteId, onSelectRoute, onCrea
               <span className="hidden sm:inline-flex">
                 <IconButton label={t('Menü')} onClick={() => setDrawerOpen(true)}><Menu size={22} /></IconButton>
               </span>
-              <Link href="/" className="flex items-center gap-2 pr-2" title={t('RouteCam – Startseite')}>
+              <Link href="/" className="flex flex-col items-start pr-2" title={t('RouteCam – Startseite')}>
                 <LogoLockup />
+                <BuildStamp />
               </Link>
             </div>
 
@@ -465,6 +466,20 @@ function BottomNav({ current, onCreate, onSearch, showBell }: { current: Props['
       {showBell && <NotificationBell variant="bottom" />}
       <AccountMenu variant="bottom" />
     </nav>
+  );
+}
+
+/** Version under the logo: build date/time and commit, so it's clear which state is live. */
+function BuildStamp() {
+  const sha = process.env.NEXT_PUBLIC_BUILD_SHA;
+  const iso = process.env.NEXT_PUBLIC_BUILD_TIME;
+  if (!sha && !iso) return null;
+  const d = iso ? new Date(iso) : null;
+  const when = d ? d.toLocaleString(locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  return (
+    <span className="hidden sm:block text-[9px] leading-none text-white/35 tabular-nums mt-0.5 pl-0.5" suppressHydrationWarning>
+      v {when}{sha ? ` · ${sha}` : ''}
+    </span>
   );
 }
 
