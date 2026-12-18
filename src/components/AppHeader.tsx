@@ -473,12 +473,16 @@ function BottomNav({ current, onCreate, onSearch, showBell }: { current: Props['
 function BuildStamp() {
   const sha = process.env.NEXT_PUBLIC_BUILD_SHA;
   const iso = process.env.NEXT_PUBLIC_BUILD_TIME;
+  // formatted after mount: the static page is prerendered in UTC, the viewer wants local time
+  const [when, setWhen] = useState('');
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- local time only in the browser (static export)
+    if (iso) setWhen(new Date(iso).toLocaleString(locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
+  }, [iso]);
   if (!sha && !iso) return null;
-  const d = iso ? new Date(iso) : null;
-  const when = d ? d.toLocaleString(locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   return (
-    <span className="hidden sm:block text-[9px] leading-none text-white/35 tabular-nums mt-0.5 pl-0.5" suppressHydrationWarning>
-      v {when}{sha ? ` · ${sha}` : ''}
+    <span className="hidden sm:block text-[9px] leading-none text-white/35 tabular-nums mt-0.5 pl-0.5">
+      v {when}{when && sha ? ' · ' : ''}{sha}
     </span>
   );
 }

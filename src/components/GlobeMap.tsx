@@ -61,6 +61,8 @@ interface GlobeMapProps {
   onSeek?: (progress: number) => void;
   /** click on the route line: jump there and play */
   onSeekPlay?: (progress: number) => void;
+  /** click on a ride's line that is not open: open it at that point and play */
+  onRoutePointPlay?: (routeId: string, progress: number) => void;
   comments?: RouteComment[]; // timed comments of the active route, shown as avatars on the line
   activeCommentIds?: string[]; // comments the vehicle is near – their bubbles are shown
   overlapBadges?: { progress: number; count: number; names: string[] }[]; // stretches other rides share
@@ -152,6 +154,7 @@ export default function GlobeMap({
   useGpsTrace = false,
   onSeek,
   onSeekPlay,
+  onRoutePointPlay,
   comments = [],
   focus = null,
   activeCommentIds = [],
@@ -224,6 +227,8 @@ export default function GlobeMap({
   const inactiveRouteCoordsRef = useRef<[number, number][][]>([]);
   /** Rahmen (minLng, minLat, maxLng, maxLat) je Linie – um Linien außerhalb des Sichtfelds zu überspringen */
   const inactiveBBoxRef = useRef<[number, number, number, number][]>([]);
+  // per inactive ride: its whole line – a click on it opens the ride at that point
+  const inactiveLinesRef = useRef<{ id: string; coords: [number, number][]; bbox: [number, number, number, number] }[]>([]);
   const animProgressRef = useRef(animationProgress);
 
   // "Detached" = the user moved the map themselves. While detached, the camera stops
@@ -249,6 +254,7 @@ export default function GlobeMap({
   const likeMarkersRef = useRef<maplibregl.Marker[]>([]);
   const onSeekRef = useRef(onSeek);
   const onSeekPlayRef = useRef(onSeekPlay);
+  const onRoutePointPlayRef = useRef(onRoutePointPlay);
   const onBackgroundClickRef = useRef(onBackgroundClick);
   const onPoint1ProjectedRef = useRef(onPoint1Projected);
   onPoint1ProjectedRef.current = onPoint1Projected;
@@ -257,6 +263,7 @@ export default function GlobeMap({
   const keepCameraRef = useRef(false);
   onSeekRef.current = onSeek;
   onSeekPlayRef.current = onSeekPlay;
+  onRoutePointPlayRef.current = onRoutePointPlay;
   const commentMarkersRef = useRef<{ id: string; marker: maplibregl.Marker; el: HTMLDivElement; progress: number }[]>([]);
   const activeCommentIdsRef = useRef<string[]>(activeCommentIds);
 
@@ -628,8 +635,7 @@ export default function GlobeMap({
       map.getContainer().appendChild(hoverEl);
       const hoverTime = hoverEl.querySelector('.rc-route-hover-time') as HTMLSpanElement;
 
-      const nearestOnRoute = (pt: { x: number; y: number }, tolerancePx = 14) => {
-        const coords = fullRouteCoordsRef.current;
+      const nearestOnRoute = (pt: { x: number; y: number }, tolerancePx = 14, coords: [number, number][] = fullRouteCoordsRef.current) => {
         if (coords.length < 2) return null;
         const step = Math.max(1, Math.floor(coords.length / 1500));
         let best: { d: number; x: number; y: number; dist: number } | null = null;
@@ -654,7 +660,20 @@ export default function GlobeMap({
           prevPx = curPx;
           if (i >= coords.length - 1) break;
         }
-        return best && acc > 0 ? { x: best.x, y: best.y, progress: best.dist / acc } : null;
+        return best && acc > 0 ? { x: best.x, y: best.y, progress: best.dist / acc, d: best.d } : null;
+      };
+      // Lines of the rides that are not open (overview): nearest one within the tolerance
+      const nearestOnInactive = (pt: { x: number; y: number }, tolerancePx = 14) => {
+        if (clusteredRef.current || !onRoutePointPlayRef.current) return null;
+        let best: { id: string; x: number; y: number; progress: number; d: number } | null = null;
+        for (const r of inactiveLinesRef.current) {
+          const a = map.project([r.bbox[0], r.bbox[1]]), b = map.project([r.bbox[2], r.bbox[3]]);
+          if (pt.x < Math.min(a.x, b.x) - tolerancePx || pt.x > Math.max(a.x, b.x) + tolerancePx ||
+              pt.y < Math.min(a.y, b.y) - tolerancePx || pt.y > Math.max(a.y, b.y) + tolerancePx) continue;
+          const hit = nearestOnRoute(pt, tolerancePx, r.coords);
+          if (hit && (!best || hit.d < best.d)) best = { id: r.id, ...hit };
+        }
+        return best;
       };
 
       let hoverFrame = 0;
@@ -668,10 +687,17 @@ export default function GlobeMap({
         cancelAnimationFrame(hoverFrame);
         hoverFrame = requestAnimationFrame(() => {
           const hit = nearestOnRoute(e.point);
+          const other = hit ? null : nearestOnInactive(e.point);
           if (hit) {
             hoverEl.style.display = 'block';
             hoverEl.style.transform = `translate(${hit.x}px, ${hit.y}px)`;
+            hoverTime.style.display = '';
             hoverTime.textContent = formatCommentTime(routeToTimeRef.current(hit.progress) * (durationRef.current || 0));
+            map.getCanvas().style.cursor = 'pointer';
+          } else if (other) {
+            hoverEl.style.display = 'block';
+            hoverEl.style.transform = `translate(${other.x}px, ${other.y}px)`;
+            hoverTime.style.display = 'none';
             map.getCanvas().style.cursor = 'pointer';
           } else {
             hoverEl.style.display = 'none';
@@ -682,8 +708,11 @@ export default function GlobeMap({
       map.on('mouseout', hideHover);
       map.on('click', e => {
         if (!canHover) hideHover();
-        const hit = nearestOnRoute(e.point, (e.originalEvent as PointerEvent | undefined)?.pointerType === 'touch' ? 24 : 14);
+        const tol = (e.originalEvent as PointerEvent | undefined)?.pointerType === 'touch' ? 24 : 14;
+        const hit = nearestOnRoute(e.point, tol);
         if (!hit) {
+          const other = nearestOnInactive(e.point, tol);
+          if (other) { hideHover(); onRoutePointPlayRef.current?.(other.id, other.progress); return; }
           // only real clicks on the map canvas – marker / badge clicks bubble up here too
           if ((e.originalEvent as Event | undefined)?.target === map.getCanvas() && onBackgroundClickRef.current) {
             keepCameraRef.current = true;
@@ -1047,9 +1076,11 @@ export default function GlobeMap({
 
     // Second pass: build segments
     const info: { id: string; center: [number, number]; bbox: [[number, number], [number, number]] }[] = [];
+    const lines: { id: string; coords: [number, number][]; bbox: [number, number, number, number] }[] = [];
     for (const route of routes) {
       const isActive = route.cities.length === cities.length && route.cities.every((c, i) => c.id === cities[i].id);
       if (isActive) continue;
+      const line: [number, number][] = [];
       let minX = 180, minY = 90, maxX = -180, maxY = -90;
       for (const c of route.cities) { minX = Math.min(minX, c.lng); maxX = Math.max(maxX, c.lng); minY = Math.min(minY, c.lat); maxY = Math.max(maxY, c.lat); }
       if (route.cities.length) info.push({ id: route.id, center: [(minX + maxX) / 2, (minY + maxY) / 2], bbox: [[minX, minY], [maxX, maxY]] });
@@ -1058,14 +1089,21 @@ export default function GlobeMap({
         const coords = osrmCacheRef.current[cacheKey] || greatCircleArc(route.cities[i], route.cities[i + 1], route.source === 'track' ? 1 : 120);
         const finalCoords = route.forceStraight ? smoothCoords(coords, 3) : coords;
         allCoordSegments.push(finalCoords);
+        for (const c of finalCoords) line.push(c as [number, number]);
         allFeatures.push({
           type: 'Feature',
           properties: {},
           geometry: { type: 'LineString', coordinates: coords }
         });
       }
+      if (line.length > 1) {
+        let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+        for (const [x, y] of line) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        lines.push({ id: route.id, coords: line, bbox: [x0, y0, x1, y1] });
+      }
     }
     // Store for SVG rendering
+    inactiveLinesRef.current = lines;
     inactiveRouteCoordsRef.current = allCoordSegments;
     inactiveBBoxRef.current = allCoordSegments.map(bboxOf);
     inactiveInfoRef.current = info;

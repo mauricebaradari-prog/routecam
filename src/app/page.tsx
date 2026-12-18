@@ -364,6 +364,7 @@ export default function Home() {
           durationSeconds={state.durationSeconds}
           onSeek={p => handleSeek(sync.toVideo(p))}
           onSeekPlay={p => { handleSeek(sync.toVideo(p)); if (!state.isAnimating) startAnimation(); }}
+          onRoutePointPlay={(id, p) => { const r = state.routes.find(x => x.id === id); if (r) jumpToRouteAt(r, p, true); }}
           comments={routeComments}
           likeMarks={routeLikes}
           focus={focus}
