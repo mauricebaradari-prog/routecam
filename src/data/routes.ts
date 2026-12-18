@@ -5,7 +5,7 @@ import type { RouteConfig } from '@/hooks/useEditorState';
 export const ROUTES: RouteConfig[] = [
   {
     id: 'route-1',
-    name: 'Agios Georgios → Polis',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Backroads: Agios Georgios to Polis [4K POV] #09',
     cities: [
       { id: '2', name: 'Agios Georgios', country: 'Cyprus', lat: 34.8838031, lng: 32.3446892 },
       { id: '3', name: 'Pano Arodes', country: 'Cyprus', lat: 34.9244925, lng: 32.4196612 },
@@ -19,7 +19,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-2',
-    name: 'Polis → Pomos',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Coast: Polis to Pomos along Chrysochou Bay [4K POV] #10',
     cities: [
       { id: 'r2-1', name: 'Polis Chrysochous', country: 'Cyprus', lat: 35.0393148, lng: 32.4042644 },
       { id: 'r2-2', name: 'Polis East', country: 'Cyprus', lat: 35.041072, lng: 32.4174365 },
@@ -35,7 +35,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-3',
-    name: 'Kouklia → Agios Nikolaos',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Backroads: Kouklia to Agios Nikolaos [4K POV] #08',
     cities: [
       { id: 'r3-1', name: 'Kouklia', country: 'Cyprus', lat: 34.7149022, lng: 32.5501062 },
       { id: 'r3-2', name: 'Nikokleia', country: 'Cyprus', lat: 34.7311708, lng: 32.5807008 },
@@ -50,7 +50,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-4',
-    name: 'Salamiou → Mandria',
+    name: 'Royal Enfield Goan Classic 350 - Zypern #007',
     cities: [
       { id: 'r4-1', name: 'Salamiou', country: 'Cyprus', lat: 34.8388912, lng: 32.6926334 },
       { id: 'r4-2', name: 'WP2', country: 'Cyprus', lat: 34.8402633, lng: 32.689599 },
@@ -69,7 +69,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-5',
-    name: 'Kouklia → Salamiou',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Backroads: Kouklia to Salamiou [4K POV] #06',
     cities: [
       { id: 'r5-1', name: 'Kouklia', country: 'Cyprus', lat: 34.7173647, lng: 32.5556329 },
       { id: 'r5-2', name: 'WP2', country: 'Cyprus', lat: 34.7206934, lng: 32.5609284 },
@@ -84,7 +84,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-6',
-    name: 'Kathikas → Lysos',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Backroads: Kathikas to Lysos [4K POV] #05',
     cities: [
       { id: 'wp6-0', name: 'Kathikas', country: 'Cyprus', lat: 34.9124625, lng: 32.4256641 },
       { id: 'wp6-1', name: 'WP 1', country: 'Cyprus', lat: 34.9137808, lng: 32.4263643 },
@@ -103,7 +103,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-7',
-    name: 'Pegeia → Kathikas',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Backroads: Pegeia to Kathikas [4K POV] #04',
     videoId: 'E0QOwjdIuzY',
     durationSeconds: 17 * 60 + 20, // 17:20
     routeColor: '#CCFF00',
@@ -123,7 +123,7 @@ export const ROUTES: RouteConfig[] = [
 ,
   {
     id: 'route-8',
-    name: 'Paphos → Agios Georgios',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus West Coast: Paphos to Agios Georgios [4K POV] #03',
     videoId: '_FN0eryH4N8',
     durationSeconds: 23 * 60 + 59, // 23:59
     routeColor: '#CCFF00',
@@ -136,7 +136,7 @@ export const ROUTES: RouteConfig[] = [
 ,
   {
     id: 'route-9',
-    name: 'Kouklia → Pissouri',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Coast Road: Kouklia to Pissouri [4K POV] #02',
     videoId: '9uLRToTIAyc',
     durationSeconds: 11 * 60 + 27, // 11:27
     routeColor: '#CCFF00',
@@ -175,7 +175,7 @@ export const ROUTES: RouteConfig[] = [
   },
   {
     id: 'route-10',
-    name: 'Kelokedara → Kidasi',
+    name: 'Royal Enfield Goan Classic 350 | Cyprus Backroads: Kelokedara to Kidasi [4K POV] #01',
     cities: [
       { id: 'r10-1', name: 'Kelokedara', country: 'Cyprus', lat: 34.8777649, lng: 32.4831292 },
       { id: 'r10-2', name: 'Kidasi (West)', country: 'Cyprus', lat: 34.9248352, lng: 32.5843096 },
@@ -190,7 +190,7 @@ export const ROUTES: RouteConfig[] = [
     // 2nd ride Kouklia → Pissouri (Google-Maps route, "avoid highways"): starts in Kouklia village,
     // then the same B6 coastal road as route-9 – waypoints on the B6 keep OSRM off the A6.
     id: 'route-11',
-    name: 'Kouklia → Pissouri',
+    name: "Royal Enfield Goan Classic 350 | Cyprus: Kouklia to Pissouri via Aphrodite's Rock [4K POV] #11",
     videoId: 'bZq5qBMWcIE',
     durationSeconds: 14 * 60 + 1, // 14:01
     routeColor: '#CCFF00',
