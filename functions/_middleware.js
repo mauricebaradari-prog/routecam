@@ -54,6 +54,8 @@ export async function onRequest(context) {
     .on('meta[name="twitter:title"]', set('twitter:title', preview.title))
     .on('meta[name="twitter:description"]', set('twitter:description', preview.desc))
     .on('meta[name="twitter:image"]', set('twitter:image', preview.image.url))
+    // channel pages: the static page has no canonical (its address needs ?u=…), so add the channel's own
+    .on('head', { element: el => { if (channel) el.append(`<link rel="canonical" href="https://routecam.app/channel?u=${encodeURIComponent(channel)}">`, { html: true }); } })
     .transform(response);
 
   const headers = new Headers(rewritten.headers);
