@@ -330,6 +330,26 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
     if (!pl) return;
     if (state.isAnimating) pl.pauseVideo?.(); else pl.playVideo?.();
   };
+  // ── End-screen shield ──
+  // YouTube shows end-screen elements (next video, subscribe) in the last ~20 s and suggestions
+  // when the video has ended. Clicking them in the embed leaves RouteCam, so a transparent layer
+  // covers the player then; a click on it still plays / pauses as before.
+  const [endShield, setEndShield] = useState(false);
+  useEffect(() => {
+    if (!isReady) return;
+    const id = setInterval(() => {
+      const p = playerRef.current;
+      if (!p) return;
+      try {
+        const d = p.getDuration?.() || 0;
+        const t = p.getCurrentTime?.() || 0;
+        const ended = p.getPlayerState?.() === 0;
+        const on = ended || (d > 0 && t >= d - 21);
+        setEndShield(prev => (prev === on ? prev : on));
+      } catch {}
+    }, 500);
+    return () => clearInterval(id);
+  }, [isReady]);
   const isFull = fullscreen !== 'off';
   const cssFullDesktop = fullscreen === 'css' && !isMobile;
   const [viewport, setViewport] = useState({ w: 0, h: 0 });
@@ -399,6 +419,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
     <div className="w-full relative bg-black" style={{ height: cssFullDesktop ? '100%' : isMobile ? '100%' : `calc(100% - 38px - ${CHANNEL_BAR_H}px)` }}>
       <div ref={fsRef} className={`group/fs bg-black ${fullscreen === 'css' && isMobile ? 'fixed inset-0 z-[200]' : 'absolute inset-0'}`}>
         <div id="youtube-player" className="absolute inset-0 w-full h-full"></div>
+        {endShield && <div className="absolute inset-0 z-[5] cursor-pointer" onClick={togglePlay} aria-hidden="true" />}
         {consent !== 'all' && <VideoConsentPlaceholder />}
 
         {/* phone: small enter-fullscreen button on the video */}
