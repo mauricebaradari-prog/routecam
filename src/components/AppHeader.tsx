@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
-import { Menu, Search, Plus, User, X, Map as MapIcon, LayoutGrid, ArrowLeft, ChevronDown, ChevronRight, Heart, LogOut, Settings, LifeBuoy, Layers, ShieldCheck, Info, SquareUser as UserSquare, Smartphone, ListChecks, Route as RouteIcon, BookOpen } from 'lucide-react';
+import PeaceHand from '@/components/icons/PeaceHand';
+import { Menu, Search, Plus, User, X, Map as MapIcon, LayoutGrid, ArrowLeft, ChevronDown, ChevronRight, LogOut, Settings, LifeBuoy, Layers, ShieldCheck, Info, SquareUser as UserSquare, Smartphone, ListChecks, Route as RouteIcon, BookOpen } from 'lucide-react';
 import { useDb } from '@/lib/db';
 import { channelHref, ownerOf } from '@/lib/channels';
 import { useAllRoutes } from '@/lib/userRoutes';
@@ -271,13 +272,13 @@ export default function AppHeader({ routes, activeRouteId, onSelectRoute, onCrea
 
               <DrawerGroup
                 title={t('Gelikte Routen')}
-                icon={<Heart size={14} className="text-[#CCFF00]" fill="currentColor" />}
+                icon={<PeaceHand size={14} className="text-[#CCFF00]" />}
                 count={likedRoutes.length}
                 open={likedOpen}
                 onToggle={() => setLikedOpen(o => !o)}
               >
                 {likedRoutes.length === 0 ? (
-                  <p className="pl-6 pr-3 py-2 text-xs text-white/40">{t('Noch keine Route geliked – tippe im Community-Fenster aufs Herz.')}</p>
+                  <p className="pl-6 pr-3 py-2 text-xs text-white/40">{t('Noch keine Route geliked – tippe im Community-Fenster auf die Peace-Hand.')}</p>
                 ) : (
                   likedRoutes.map(r => (
                     <RouteItem key={r.id} name={r.name} active={r.id === activeRouteId} onClick={() => select(r.id)} />

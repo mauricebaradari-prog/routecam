@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Heart, MessageCircle, Star, Settings as SettingsIcon, CheckCheck, X } from 'lucide-react';
+import { Bell, MessageCircle, Star, Settings as SettingsIcon, CheckCheck, X } from 'lucide-react';
+import PeaceHand from '@/components/icons/PeaceHand';
 import { useNotifications, timeAgo, type AppNotification, type NotificationKind } from '@/lib/notifications';
 import { useAllRoutes } from '@/lib/userRoutes';
 import { useSettings } from '@/lib/settings';
@@ -19,7 +20,7 @@ const FILTERS: { value: 'all' | NotificationKind; label: string }[] = [
 
 const KIND_ICON = {
   comment: { Icon: MessageCircle, cls: 'bg-sky-500 text-white' },
-  like: { Icon: Heart, cls: 'bg-pink-500 text-white' },
+  like: { Icon: PeaceHand, cls: 'bg-pink-500 text-white' },
   rating: { Icon: Star, cls: 'bg-[#CCFF00] text-black' },
 } as const;
 
@@ -125,7 +126,7 @@ export default function NotificationBell({ variant = 'header' }: { variant?: 'he
                     <span className="relative shrink-0">
                       <UserAvatar name={n.actor} picture={n.picture} seed={n.actorId} size={40} />
                       <span className={`absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full flex items-center justify-center border-2 border-[#212121] ${cls}`}>
-                        <Icon size={9} fill={n.kind === 'comment' ? 'none' : 'currentColor'} strokeWidth={n.kind === 'comment' ? 3 : 2} />
+                        <Icon size={n.kind === 'like' ? 11 : 9} fill={n.kind === 'rating' ? 'currentColor' : 'none'} strokeWidth={n.kind === 'rating' ? 2 : n.kind === 'like' ? 2.5 : 3} />
                       </span>
                     </span>
                     <span className="flex-1 min-w-0">

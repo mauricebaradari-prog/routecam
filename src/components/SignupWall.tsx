@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Route as RouteIcon, MessageCircle, Heart, SquareUser, Bell, X } from 'lucide-react';
+import PeaceHand from '@/components/icons/PeaceHand';
+import { Route as RouteIcon, MessageCircle, SquareUser, Bell, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useConsent } from '@/lib/consent';
 import { onSignupWall, openSignupWall, type WallReason } from '@/lib/signupWall';
@@ -24,7 +25,7 @@ const BENEFITS = [
   { icon: RouteIcon, text: k('Eigene Fahrten anlegen: YouTube-Video + GPX ergibt eine Fahrt auf dem 3D-Globus') },
   { icon: SquareUser, text: k('Dein eigener Kanal mit allen Fahrten und Gruppen') },
   { icon: MessageCircle, text: k('Kommentieren, genau an der Stelle im Video') },
-  { icon: Heart, text: k('Liken und bewerten, so oft du willst') },
+  { icon: PeaceHand, text: k('Liken und bewerten, so oft du willst') },
   { icon: Bell, text: k('Benachrichtigt werden, wenn andere auf deine Fahrten reagieren') },
 ];
 

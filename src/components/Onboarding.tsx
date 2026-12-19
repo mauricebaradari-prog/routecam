@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { MessageCircle, Star, Heart, ArrowLeft, ArrowRight, X } from 'lucide-react';
+import PeaceHand from '@/components/icons/PeaceHand';
+import { MessageCircle, Star, ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { t, useT, k } from '@/lib/i18n';
 
@@ -373,7 +374,7 @@ function VisualReact() {
         <div className="flex items-center gap-3 text-[11px] text-white/50">
           <span className="inline-flex items-center gap-1">
             <span ref={heart} className={f.liked && !still ? 'onboarding-pop' : ''}>
-              <Heart size={14} className={`transition-colors ${f.liked ? 'text-[#CCFF00]' : 'text-white/40'}`} fill={f.liked ? 'currentColor' : 'none'} />
+              <PeaceHand size={14} className={`transition-colors ${f.liked ? 'text-[#CCFF00]' : 'text-white/40'}`} />
             </span>
             <span className="tabular-nums">{f.liked ? 25 : 24}</span>
           </span>
