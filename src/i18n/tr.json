@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "varıştan {km} km uzakta başlıyor",
 "Geht weiter auf der Strecke": "Rota devam ediyor",
 "Nein, danke": "Hayır, teşekkürler",
-"Weiterschauen": "İzlemeye devam et"
+"Weiterschauen": "İzlemeye devam et",
+  "Ohne GPS-Aufzeichnung": "GPS kaydı yok",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Yalnızca GPS kaydı olmayan sürüşleri göster",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "Rota planlanmış veya tahmini, kaydedilmemiş. Rota, hız ve videodaki konumun tam olması için tracker uygulamasıyla yeniden sür."
 }

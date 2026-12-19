@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "начинается в {km} км от финиша",
 "Geht weiter auf der Strecke": "Маршрут продолжается",
 "Nein, danke": "Нет, спасибо",
-"Weiterschauen": "Смотреть дальше"
+"Weiterschauen": "Смотреть дальше",
+  "Ohne GPS-Aufzeichnung": "Без GPS-записи",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Показать только поездки без GPS-записи",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "Маршрут запланирован или оценён, а не записан. Проедь его снова с приложением-трекером, чтобы маршрут, скорость и позиция в видео были точными."
 }

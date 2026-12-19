@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "empieza a {km} km de la meta",
 "Geht weiter auf der Strecke": "La ruta continúa",
 "Nein, danke": "No, gracias",
-"Weiterschauen": "Seguir viendo"
+"Weiterschauen": "Seguir viendo",
+  "Ohne GPS-Aufzeichnung": "Sin grabación GPS",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Mostrar solo rutas sin grabación GPS",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "La ruta está planificada o estimada, no grabada. Vuelve a recorrerla con la app tracker para tener la ruta, la velocidad y la posición en el vídeo exactas."
 }

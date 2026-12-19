@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "starts {km} km from the finish",
 "Geht weiter auf der Strecke": "The route continues",
 "Nein, danke": "No, thanks",
-"Weiterschauen": "Keep watching"
+"Weiterschauen": "Keep watching",
+  "Ohne GPS-Aufzeichnung": "No GPS recording",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Show only rides without a GPS recording",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "The route is planned or estimated, not recorded. Ride it again with the tracker app to get the exact route, speed and video position."
 }

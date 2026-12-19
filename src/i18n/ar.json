@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "تبدأ على بُعد {km} كم من النهاية",
 "Geht weiter auf der Strecke": "المسار يستمر",
 "Nein, danke": "لا، شكرًا",
-"Weiterschauen": "متابعة المشاهدة"
+"Weiterschauen": "متابعة المشاهدة",
+  "Ohne GPS-Aufzeichnung": "بدون تسجيل GPS",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "عرض الرحلات التي ليس لها تسجيل GPS فقط",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "المسار مخطط أو تقديري وليس مسجلاً. قُدها مرة أخرى مع تطبيق التتبع للحصول على مسار وسرعة وموضع دقيق في الفيديو."
 }

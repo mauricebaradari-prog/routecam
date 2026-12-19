@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "ゴールから {km} km の地点から",
 "Geht weiter auf der Strecke": "ルートは続きます",
 "Nein, danke": "いいえ、結構です",
-"Weiterschauen": "続けて見る"
+"Weiterschauen": "続けて見る",
+  "Ohne GPS-Aufzeichnung": "GPS記録なし",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "GPS記録のないライドだけを表示",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "このルートは計画または推定で、記録ではありません。トラッカーアプリでもう一度走ると、ルート・速度・動画の位置が正確になります。"
 }

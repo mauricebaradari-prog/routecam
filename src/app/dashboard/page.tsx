@@ -7,7 +7,7 @@ import { ownerOf } from '@/lib/channels';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LayoutGrid, List, Search, Play, ExternalLink, Clock, ArrowUpDown, ChevronDown, Trash2, Star, Flag, MessageCircle, X, MapPin, FolderPlus, Folder, Plus, Check, ListVideo, EllipsisVertical, Pencil } from 'lucide-react';
+import { LayoutGrid, List, Search, Play, ExternalLink, Clock, ArrowUpDown, ChevronDown, Trash2, Star, Flag, MessageCircle, X, MapPin, FolderPlus, Folder, Plus, Check, ListVideo, EllipsisVertical, Pencil, MapPinOff } from 'lucide-react';
 import PeaceHand from '@/components/icons/PeaceHand';
 import { rideSpeed, type RideSpeed } from '@/lib/speed';
 import sparklinesData from '../../data/sparklines.json';
@@ -257,6 +257,7 @@ function Dashboard() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [groupFilter, setGroupFilter] = useState<string | null>(null);
+  const [noGpsOnly, setNoGpsOnly] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const activeGroup = groups.find(g => g.id === groupFilter) ?? null;
   const toggleSelected = (id: string) => setSelected(sel => (sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]));
@@ -291,7 +292,9 @@ function Dashboard() {
   const sortProps = { sort, onSort: toggleSort };
 
   const q = query.trim().toLowerCase();
-  const inGroup = activeGroup ? rows.filter(r => activeGroup.routeIds.includes(r.route.id)) : rows;
+  const inGroupAll = activeGroup ? rows.filter(r => activeGroup.routeIds.includes(r.route.id)) : rows;
+  const noGpsCount = rows.filter(r => !hasRecordedGps(r.route)).length;
+  const inGroup = noGpsOnly ? inGroupAll.filter(r => !hasRecordedGps(r.route)) : inGroupAll;
   const filtered = q
     ? inGroup.filter(r => [r.route.name, r.start, r.end, r.route.videoId].some(f => f.toLowerCase().includes(q)))
     : inGroup;
@@ -423,6 +426,14 @@ function Dashboard() {
             />
           </label>
           <div className="flex items-center gap-2 self-start flex-wrap">
+          {/* Rides without a recorded GPS track (to ride again with the tracker app) */}
+          {noGpsCount > 0 && (
+            <button type="button" onClick={() => { setNoGpsOnly(v => !v); setSelected([]); }} aria-pressed={noGpsOnly}
+              title={t('Nur Fahrten ohne GPS-Aufzeichnung zeigen')}
+              className={`inline-flex items-center gap-2 rounded-lg border h-[42px] px-3 text-sm transition-colors ${noGpsOnly ? 'border-sky-400/60 bg-sky-400/15 text-sky-200' : 'border-white/10 bg-white/5 text-white/70 hover:text-white'}`}>
+              <MapPinOff size={15} /> {t('Ohne GPS-Aufzeichnung')} <span className="font-mono text-white/50">{noGpsCount}</span>
+            </button>
+          )}
           {/* Group filter */}
           <div className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 h-[42px]">
             <Folder size={15} className="ml-3 text-white/40" />
@@ -533,6 +544,7 @@ function Dashboard() {
                         <span className="font-mono" title={t('Angelegt')}>{formatDate(r.route.createdAt)}</span>
                         <span>{t('{n} Wegpunkte', { n: r.route.cities.length })}{r.route.forceStraight ? ` · ${t('gerade Linie')}` : ''}</span>
                         <SyncHint route={r.route} />
+<NoGpsHint route={r.route} />
                         <GroupChips groups={groupsOf(r.route.id)} onSelect={setGroupFilter} />
                       </div>
                     </div>
@@ -613,6 +625,7 @@ function Dashboard() {
                         {t('{n} Wegpunkte', { n: r.route.cities.length })}{r.route.forceStraight ? ` · ${t('gerade Linie')}` : ''}
                       </div>
                       <SyncHint route={r.route} />
+<NoGpsHint route={r.route} />
                       <GroupChips groups={groupsOf(r.route.id)} onSelect={setGroupFilter} />
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -1330,6 +1343,20 @@ function SyncButton({ route }: { route: RouteConfig }) {
     <Link href={`/sync?route=${route.id}`} title={t('Video mit der Route ausrichten')} className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 text-white/60 hover:text-white hover:bg-white/10 transition-colors">
       <Clock size={14} />
     </Link>
+  );
+}
+
+// Ride without a recorded GPS track (planned line / no timestamps): to ride again with the tracker app
+function hasRecordedGps(route: RouteConfig) {
+  return !!route.timeline && !route.estimated;
+}
+function NoGpsHint({ route }: { route: RouteConfig }) {
+  if (hasRecordedGps(route)) return null;
+  return (
+    <span title={t('Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.')}
+      className="mt-1.5 mr-1.5 inline-flex items-center gap-1 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[11px] text-sky-300 whitespace-nowrap">
+      <MapPinOff size={11} /> {t('Ohne GPS-Aufzeichnung')}
+    </span>
   );
 }
 

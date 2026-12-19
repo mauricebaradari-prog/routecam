@@ -551,5 +551,8 @@
 "startet {km} km vom Ziel": "距终点 {km} 公里处开始",
 "Geht weiter auf der Strecke": "路线还在继续",
 "Nein, danke": "不用了，谢谢",
-"Weiterschauen": "继续观看"
+"Weiterschauen": "继续观看",
+  "Ohne GPS-Aufzeichnung": "无 GPS 记录",
+  "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "只显示没有 GPS 记录的骑行",
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "这条路线是规划或估算的，不是记录的。用追踪器应用再骑一次，路线、速度和视频位置就会准确。"
 }
