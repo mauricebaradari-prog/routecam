@@ -2,8 +2,7 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { placeLabel } from '@/lib/placeNames';
-import { GripHorizontal, Gauge, Mountain, LocateFixed } from 'lucide-react';
-//  { useEffect, useRef, useState } from 'react';
+import { GripHorizontal, Mountain } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
 import { Rnd } from 'react-rnd';
 import { lineAtZoom } from '@/lib/lineLod';
@@ -23,18 +22,12 @@ import PeaceHand from '@/components/icons/PeaceHand';
 import { createPortal } from 'react-dom';
 import { SHEET_ELEV_H, SHEET_H, sheetPx, phoneLayout, sheetPadding, SPEEDO_H } from '@/lib/mobileSheet';
 import { t, useT, useLang } from '@/lib/i18n';
-
-function getDistance(p1: [number, number], p2: [number, number]) {
-  const R = 6371e3;
-  const rad = Math.PI / 180;
-  const lat1 = p1[1] * rad;
-  const lat2 = p2[1] * rad;
-  const dLat = (p2[1] - p1[1]) * rad;
-  const dLon = (p2[0] - p1[0]) * rad;
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return R * c;
-}
+import { getDistance, distance, smoothCoords, viewWithMargin, bboxOf, bboxHits, headingOnPath, IS_COARSE, CLUSTER_ZOOM, CLUSTER_RADIUS_PX, OVERVIEW_VIEW } from '@/components/globe/geometry';
+import { PEACE_SVG, getCityMarkerHTML } from '@/components/globe/markers';
+import { GAUGE_MAX_KMH } from '@/components/globe/GaugeStat';
+import SpeedometerPanel from '@/components/globe/SpeedometerPanel';
+import RecenterButton from '@/components/globe/RecenterButton';
+import { buildInactiveRoutes } from '@/components/globe/inactiveRoutes';
 
 
 interface GlobeMapProps {
@@ -85,54 +78,6 @@ interface GlobeMapProps {
   rideSpeedStats?: { avgKmh: number; maxKmh: number } | null;
 }
 
-
-// Below this zoom the other rides are shown as count bubbles instead of lines + pins
-const CLUSTER_ZOOM = 9;
-const CLUSTER_RADIUS_PX = 72;
-
-// Start view without a selected route: Paphos region, western Cyprus
-const OVERVIEW_VIEW = { center: [32.47, 34.83] as [number, number], zoom: 10.2, pitch: 30, bearing: 0 };
-
-// Smooths a polyline using Chaikin's algorithm
-function smoothCoords(coords: [number, number][], iterations = 2): [number, number][] {
-  if (coords.length < 3) return coords;
-  let current = [...coords];
-  for (let iter = 0; iter < iterations; iter++) {
-    const next: [number, number][] = [];
-    next.push(current[0]);
-    for (let i = 0; i < current.length - 1; i++) {
-      const p0 = current[i];
-      const p1 = current[i + 1];
-      const q = [0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]] as [number, number];
-      const r = [0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]] as [number, number];
-      next.push(q);
-      next.push(r);
-    }
-    next.push(current[current.length - 1]);
-    current = next;
-  }
-  return current;
-}
-
-
-/** Touch-Gerät (Handy/Tablet)? Dort verzichten wir auf Transparenz und Weichzeichner (Performance). */
-const IS_COARSE = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-/** Sichtbarer Kartenausschnitt plus Sicherheitsrand (je eine halbe Breite/Höhe ringsum) als [minLng, minLat, maxLng, maxLat] */
-function viewWithMargin(map: MaplibreMap): [number, number, number, number] {
-  const b = map.getBounds();
-  const w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
-  return [b.getWest() - w * 0.5, b.getSouth() - h * 0.5, b.getEast() + w * 0.5, b.getNorth() + h * 0.5];
-}
-function bboxOf(pts: [number, number][]): [number, number, number, number] {
-  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
-  for (const [x, y] of pts) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
-  return [a, b, c, d];
-}
-const bboxHits = (bb: [number, number, number, number], v: [number, number, number, number]) =>
-  bb[0] <= v[2] && bb[2] >= v[0] && bb[1] <= v[3] && bb[3] >= v[1];
-
-/** Peace-Hand (wie PeaceHand.tsx) als SVG-Text für die Kartenmarker */
-const PEACE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 10.5L7.9 3.3A1.8 1.8 0 0 0 4.5 4.3L6.7 11.5"/><path d="M14 11.3L17.2 4.3A1.8 1.8 0 0 0 14 2.9L10.8 9.9"/><path d="M6.7 11.5C5.4 12 5 13.4 5.2 15c.4 3.2 2.6 5 5.6 5h1.6c3 0 5.4-2.4 5.4-5.5V13a2 2 0 0 0-4 0v-1.7"/><path d="M5.4 14.4c1.8-1.2 4.6-1.4 6.4-.2"/></svg>';
 
 export default function GlobeMap({
 
@@ -1045,66 +990,8 @@ export default function GlobeMap({
 
   async function updateInactiveRoutes(map: MaplibreMap) {
     if (!routes) return;
-    const allFeatures: GeoJSON.Feature[] = [];
-    const allCoordSegments: [number, number][][] = [];
-    
-    let didFetch = false;
-    const fetchPromises = [];
-
-    // First pass: collect missing fetches
-    for (const route of routes) {
-      const isActive = route.cities.length === cities.length && route.cities.every((c, i) => c.id === cities[i].id);
-      if (isActive) continue;
-      for (let i = 0; i < route.cities.length - 1; i++) {
-        const cacheKey = `${route.cities[i].id}-${route.cities[i+1].id}`;
-        if (!osrmCacheRef.current[cacheKey] && !route.forceStraight) {
-          const p = fetch(`https://router.project-osrm.org/route/v1/driving/${route.cities[i].lng},${route.cities[i].lat};${route.cities[i+1].lng},${route.cities[i+1].lat}?geometries=geojson`)
-            .then(res => res.json())
-            .then(data => {
-               if (data.routes && data.routes[0]) {
-                 osrmCacheRef.current[cacheKey] = data.routes[0].geometry.coordinates;
-                 didFetch = true;
-               }
-            }).catch(() => {});
-          fetchPromises.push(p);
-        }
-      }
-    }
-    
-    // Wait for all fetches in parallel
-    if (fetchPromises.length > 0) {
-      await Promise.all(fetchPromises);
-      if (didFetch) saveOsrmCache();
-    }
-
-    // Second pass: build segments
-    const info: { id: string; center: [number, number]; bbox: [[number, number], [number, number]] }[] = [];
-    const lines: { id: string; coords: [number, number][]; bbox: [number, number, number, number] }[] = [];
-    for (const route of routes) {
-      const isActive = route.cities.length === cities.length && route.cities.every((c, i) => c.id === cities[i].id);
-      if (isActive) continue;
-      const line: [number, number][] = [];
-      let minX = 180, minY = 90, maxX = -180, maxY = -90;
-      for (const c of route.cities) { minX = Math.min(minX, c.lng); maxX = Math.max(maxX, c.lng); minY = Math.min(minY, c.lat); maxY = Math.max(maxY, c.lat); }
-      if (route.cities.length) info.push({ id: route.id, center: [(minX + maxX) / 2, (minY + maxY) / 2], bbox: [[minX, minY], [maxX, maxY]] });
-      for (let i = 0; i < route.cities.length - 1; i++) {
-        const cacheKey = `${route.cities[i].id}-${route.cities[i+1].id}`;
-        const coords = osrmCacheRef.current[cacheKey] || greatCircleArc(route.cities[i], route.cities[i + 1], route.source === 'track' ? 1 : 120);
-        const finalCoords = route.forceStraight ? smoothCoords(coords, 3) : coords;
-        allCoordSegments.push(finalCoords);
-        for (const c of finalCoords) line.push(c as [number, number]);
-        allFeatures.push({
-          type: 'Feature',
-          properties: {},
-          geometry: { type: 'LineString', coordinates: coords }
-        });
-      }
-      if (line.length > 1) {
-        let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
-        for (const [x, y] of line) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-        lines.push({ id: route.id, coords: line, bbox: [x0, y0, x1, y1] });
-      }
-    }
+    const { allFeatures, allCoordSegments, info, lines, fetched } = await buildInactiveRoutes(routes, cities, osrmCacheRef.current);
+    if (fetched) saveOsrmCache();
     // Store for SVG rendering
     inactiveLinesRef.current = lines;
     inactiveRouteCoordsRef.current = allCoordSegments;
@@ -1973,32 +1860,7 @@ export default function GlobeMap({
       })()}
       {showVelocity && !isMobile && (() => {
         const speedContent = (
-        <div style={{ width: '100%', background: 'linear-gradient(180deg, rgba(17,17,17,0.6) 0%, rgba(17,17,17,0.4) 100%)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', padding: '16px', backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)', pointerEvents: 'auto', cursor: speedRect ? 'default' : 'grab', ...(speedRect ? { height: '100%', display: 'flex', flexDirection: 'column' } : {}) }} className={speedRect ? '' : 'active:cursor-grabbing'}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }} className="pointer-events-none">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Gauge size={14} className="text-[#CCFF00]" />
-              <h3 style={{ color: '#fff', fontSize: '11px', fontWeight: 700, letterSpacing: '0.05em', margin: 0, fontFamily: 'sans-serif', textTransform: 'uppercase' }}>{t('Tempo')}</h3>
-            </div>
-            {!speedRect && <span data-tip={t('Ziehen zum Verschieben')} style={{ color: '#9ca3af', padding: '4px', pointerEvents: 'auto', cursor: 'grab', display: 'inline-flex' }}><GripHorizontal size={14} /></span>}
-          </div>
-          {/* Tacho 0–150 km/h: Dreiviertelkreis, gefüllter Teil in der Routenfarbe, Rest als Skalenstriche */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 112px 1fr', alignItems: 'center', ...(speedRect ? { flex: 1 } : {}) }} className="pointer-events-none">
-            <GaugeStat label={t('Ø Tempo')} value={rideSpeedStats?.avgKmh} align="left" />
-            <div style={{ position: 'relative', width: 112, height: 100 }}>
-              <svg width="112" height="100" viewBox="0 0 100 90" style={{ overflow: 'visible', display: 'block' }}>
-                <path d={GAUGE_ARC} pathLength={100} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="6" strokeDasharray="0.55 1.95" />
-                <path ref={velocityArcRef} d={GAUGE_ARC} pathLength={100} fill="none" stroke={routeColor} strokeWidth="6" strokeLinecap="round"
-                  style={{ strokeDasharray: '0 100', filter: `drop-shadow(0 0 4px ${routeColor}99)`, transition: 'stroke-dasharray 0.12s linear' }} />
-                <circle cx={GAUGE_START[0]} cy={GAUGE_START[1]} r="1.6" fill="#fff" />
-              </svg>
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: '2px' }}>
-                <span ref={velocityTextRef} style={{ color: '#fff', fontSize: '30px', fontWeight: 700, fontFamily: 'var(--font-geist-sans), sans-serif', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.03em', lineHeight: 1 }}>0</span>
-                <span style={{ color: '#9ca3af', fontSize: '10px', fontWeight: 600, fontFamily: 'var(--font-geist-sans), sans-serif', marginTop: '3px' }}>km/h</span>
-              </div>
-            </div>
-            <GaugeStat label={t('Max. Tempo')} value={rideSpeedStats?.maxKmh} align="right" />
-          </div>
-        </div>
+          <SpeedometerPanel tiled={!!speedRect} routeColor={routeColor} avgKmh={rideSpeedStats?.avgKmh} maxKmh={rideSpeedStats?.maxKmh} arcRef={velocityArcRef} textRef={velocityTextRef} />
         );
         if (speedRect) return (
           <div ref={speedRect.auto ? speedRect.measure : undefined} style={bentoStyle(speedRect)}>{speedContent}</div>
@@ -2026,155 +1888,3 @@ export default function GlobeMap({
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 // Tacho: Dreiviertelkreis (Mitte 50/47, Radius 42) von unten links über oben nach unten rechts
-const GAUGE_MAX_KMH = 150;
-const GAUGE_START: [number, number] = [50 - 42 * Math.SQRT1_2, 47 + 42 * Math.SQRT1_2];
-const GAUGE_ARC = `M ${GAUGE_START[0]} ${GAUGE_START[1]} A 42 42 0 1 1 ${50 + 42 * Math.SQRT1_2} ${GAUGE_START[1]}`;
-
-function GaugeStat({ label, value, align }: { label: string; value: number | undefined; align: 'left' | 'right' }) {
-  return (
-    <div style={{ textAlign: align, fontFamily: 'var(--font-geist-sans), sans-serif' }}>
-      <div style={{ color: '#6b7280', fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ color: '#fff', fontSize: '15px', fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
-        {value === undefined ? '–' : Math.round(value)}
-        {value !== undefined && <span style={{ color: '#9ca3af', fontSize: '9px', fontWeight: 600, marginLeft: '3px' }}>km/h</span>}
-      </div>
-    </div>
-  );
-}
-
-function distance(p1: [number, number], p2: [number, number]) {
-  const R = 6371e3;
-  const φ1 = (p1[1] * Math.PI) / 180;
-  const φ2 = (p2[1] * Math.PI) / 180;
-  const Δφ = ((p2[1] - p1[1]) * Math.PI) / 180;
-  const Δλ = ((p2[0] - p1[0]) * Math.PI) / 180;
-  const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
-
-function getCityMarkerHTML(label: string, name: string, isFirst: boolean, isLast: boolean, routeId?: string, isPlaying?: boolean): string {
-  let color = '#4ade80';
-  let innerHtml = label;
-  
-  if (isFirst) {
-    color = '#CCFF00';
-    if (isPlaying) {
-      // Stop icon (two vertical bars)
-      innerHtml = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="#111">
-          <rect x="6" y="4" width="4" height="16" rx="1" />
-          <rect x="14" y="4" width="4" height="16" rx="1" />
-        </svg>
-      `;
-    } else {
-      // Play icon (triangle)
-      innerHtml = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="#111" style="transform: translateX(1px)">
-          <path d="M8 5v14l11-7z"/>
-        </svg>
-      `;
-    }
-  } else if (isLast) {
-    color = '#ffffff';
-    innerHtml = `
-      <svg width="18" height="18" viewBox="0 0 24 24" style="transform: translateX(1px)">
-        <rect x="4" y="2" width="2.5" height="20" fill="#111" rx="1" />
-        <rect x="6.5" y="3" width="12" height="12" fill="none" stroke="#111" stroke-width="1.5" />
-        <rect x="6.5" y="3" width="4" height="4" fill="#111" />
-        <rect x="14.5" y="3" width="4" height="4" fill="#111" />
-        <rect x="10.5" y="7" width="4" height="4" fill="#111" />
-        <rect x="6.5" y="11" width="4" height="4" fill="#111" />
-        <rect x="14.5" y="11" width="4" height="4" fill="#111" />
-      </svg>
-    `;
-  } else {
-    color = '#CCFF00';
-  }
-  
-  const cursorStyle = isFirst ? 'cursor:pointer;' : '';
-  // Touch: keine Schatten (Performance)
-  const sh = (v: string) => (IS_COARSE() ? '' : `box-shadow:${v};`);
-  const dataAttr = isFirst && routeId ? `data-route-id="${routeId}" data-play-btn="true"` : '';
-  
-  return `
-    <div style="display:flex; flex-direction:column; align-items:center; transform:translateY(-4px);">
-      <div ${dataAttr} style="background:${color}; color:#111; font-weight:bold; font-family:sans-serif; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:3px solid #1a1a1a; ${sh('0 4px 6px rgba(0,0,0,0.3)')} z-index:10; ${cursorStyle} transition: transform 0.15s ease;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'">
-        ${innerHtml}
-      </div>
-      <div style="margin-top:4px; background:#1a1a1a; color:#f3f4f6; padding:2px 8px; border-radius:4px; font-size:12px; font-family:sans-serif; font-weight:600; border:1px solid #333; ${sh('0 2px 4px rgba(0,0,0,0.3)')} white-space:nowrap;">
-        ${name}
-      </div>
-    </div>
-  `;
-}
-
-function headingOnPath(path: [number, number][], t: number) {
-  if (!path || path.length < 2) return 0;
-  let exactIdx = t * (path.length - 1);
-  if (exactIdx < path.length - 2) exactIdx += 0.5;
-  const idx = Math.min(Math.floor(exactIdx), path.length - 2);
-  const p1 = path[idx];
-  const p2 = path[idx + 1];
-  return Math.atan2(p2[0] - p1[0], p2[1] - p1[1]) * (180 / Math.PI);
-}
-
-/**
- * „Zurück zur Position“ wie bei Google Maps: immer unten rechts auf der Karte.
- * Grau, solange die Kamera der Fahrt folgt; neongrün, sobald man die Karte selbst verschoben hat.
- * Weicht schwebenden Fenstern (Kommentare, Höhenprofil, Video …) nach links aus, auch wenn man sie verschiebt.
- */
-function RecenterButton({ detached, onClick, label, containerRef, extraBottom = 0 }: {
-  detached: boolean; onClick: () => void; label: string; containerRef: React.RefObject<HTMLDivElement | null>; extraBottom?: number;
-}) {
-  const SIZE = 44, EDGE = 20, GAP = 12;
-  const BOTTOM = 40 + extraBottom; // über dem Karten-Copyright (und auf dem Handy über dem Rand des Fahrt-Fensters)
-  const [right, setRight] = useState(EDGE);
-  // ragt die Karte unter den sichtbaren Rand (Handy-Adressleiste), um so viel höher setzen
-  const [below, setBelow] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const place = () => {
-      const box = containerRef.current?.getBoundingClientRect();
-      if (!box) return;
-      const wins = Array.from(document.querySelectorAll<HTMLElement>('.react-draggable'))
-        .map(el => el.getBoundingClientRect())
-        .filter(r => r.width > 0 && r.height > 0);
-      const hidden = Math.max(0, Math.round(box.bottom - window.innerHeight));
-      setBelow(prev => (prev === hidden ? prev : hidden));
-      const bottom = box.bottom - hidden - BOTTOM, top = bottom - SIZE;
-      let r = EDGE;
-      // so lange nach links rücken, bis kein Fenster mehr im Weg ist
-      for (let i = 0; i < 6; i++) {
-        const rightEdge = box.right - r, leftEdge = rightEdge - SIZE;
-        const hit = wins.find(w => w.left < rightEdge + GAP && w.right > leftEdge - GAP && w.top < bottom + GAP && w.bottom > top - GAP);
-        if (!hit) break;
-        r = Math.max(r, box.right - hit.left + GAP);
-      }
-      if (box.right - r - SIZE < box.left + EDGE) r = EDGE; // kein Platz – dann eben in der Ecke
-      setRight(prev => (prev === r ? prev : r));
-    };
-    const loop = () => { place(); raf = window.setTimeout(loop, 250) as unknown as number; };
-    loop();
-    window.addEventListener('resize', place);
-    return () => { window.clearTimeout(raf); window.removeEventListener('resize', place); };
-  }, [containerRef, BOTTOM]);
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={label}
-      aria-label={label}
-      aria-pressed={!detached}
-      className={`absolute z-30 flex items-center justify-center rounded-full border shadow-xl [@media(pointer:fine)]:backdrop-blur-md transition-[background-color,border-color,color,right,box-shadow] duration-300 ${
-        detached
-          ? 'bg-[#CCFF00] border-[#CCFF00] text-black shadow-[0_0_18px_rgba(204,255,0,0.45)] hover:brightness-110'
-          : 'bg-black/75 border-white/15 text-white/55 hover:text-white hover:bg-black/90'
-      }`}
-      style={{ width: SIZE, height: SIZE, right, bottom: BOTTOM + below }}
-    >
-      <LocateFixed size={20} />
-    </button>
-  );
-}

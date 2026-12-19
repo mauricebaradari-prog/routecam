@@ -19,6 +19,7 @@ import { VisibilityIcon, visibilityLabel } from '@/components/Visibility';
 import { useRouteVisibility } from '@/lib/routeVisibility';
 import { useAuth } from '@/lib/auth';
 import { t, useT } from '@/lib/i18n';
+import { setYtPlayer, editorState, setEditorState, isScrubbing, setScrubbing } from '@/lib/playerBridge';
 
 type WindowId = 'video' | 'elevation' | 'velocity' | 'compass' | 'community';
 interface Props {
@@ -54,7 +55,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
   useEffect(() => {
     const t = setTimeout(() => {
       // only when opened mid-route; at progress 0 the start position arrives with the map
-      if (!hasSetInitial.current && (window.__EDITOR_STATE?.animationProgress ?? 0) > 0) setIsPositioned(true);
+      if (!hasSetInitial.current && (editorState()?.animationProgress ?? 0) > 0) setIsPositioned(true);
     }, 3000);
     return () => clearTimeout(t);
   }, []);
@@ -89,7 +90,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
     // The chosen tempo (0.25×–2×) must also apply to a freshly created or switched video –
     // YouTube starts every player at 1×, while the ride would keep running at the chosen tempo.
     const applyRate = () => {
-      const want = window.__EDITOR_STATE?.animSpeed ?? 1;
+      const want = editorState()?.animSpeed ?? 1;
       try { if (playerRef.current?.getPlaybackRate?.() !== want) playerRef.current?.setPlaybackRate?.(want); } catch {}
     };
     const initPlayer = () => {
@@ -113,7 +114,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
             const p = playerRef.current;
             if (!p) return;
             setIsReady(true); 
-            window.__YT_PLAYER = p; 
+            setYtPlayer(p); 
             applyRate();
             applyVideoMute(p);
             // The route (and its video) may have changed while the player was still loading –
@@ -141,13 +142,13 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
             } catch {}
             if (event.data === 1) applyRate();
             
-            if (isInternalChange.current || window.__IS_SCRUBBING) return;
+            if (isInternalChange.current || isScrubbing()) return;
             const isPlaying = event.data === 1;
             const isPaused = event.data === 2;
             // Buffering no longer stops the ride: the animation loop simply waits while the video
             // buffers (see useEditorState). Stopping here raced with the following "playing" event
             // and left the map stopped while the video played on.
-            const currentState = window.__EDITOR_STATE;
+            const currentState = editorState();
             
             if (isPlaying && !currentState?.isAnimating) {
               if (!window.__yt_throttle_play) {
@@ -193,7 +194,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
     if (playerRef.current && playerRef.current.loadVideoById) {
       isInternalChange.current = true;
       // paused (e.g. opened from a notification): only cue – loadVideoById would start playing
-      if (window.__EDITOR_STATE?.isAnimating) playerRef.current.loadVideoById(newVideoId, 0);
+      if (editorState()?.isAnimating) playerRef.current.loadVideoById(newVideoId, 0);
       else playerRef.current.cueVideoById(newVideoId, 0);
       // Wait for the new video to be ready, then update the title
       setTimeout(() => {
@@ -204,7 +205,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
           }
         } catch {}
         // Pause it so it doesn't autoplay, but only if we are not animating!
-        const currentState = window.__EDITOR_STATE;
+        const currentState = editorState();
         if (!currentState?.isAnimating) {
           try { playerRef.current?.pauseVideo(); } catch {}
         }
@@ -214,7 +215,7 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
   }, [state.videoId]);
 
   useEffect(() => {
-    window.__EDITOR_STATE = state;
+    setEditorState(state);
     
     const btn = document.getElementById('top-left-play-btn');
     if (btn) {
@@ -259,9 +260,9 @@ export default function YouTubeOverlay({ state, startAnimation, stopAnimation, i
         if (!state.isAnimating && (ps === -1 || ps === 5)) {
           // not started yet: seekTo would START the video (and with it the ride) –
           // cue it at that second instead, it stays paused there (deep link / notification)
-          window.__IS_SCRUBBING = true;
+          setScrubbing(true);
           playerRef.current.cueVideoById({ videoId: currentVideoIdRef.current, startSeconds: targetTime });
-          setTimeout(() => { window.__IS_SCRUBBING = false; }, 800);
+          setTimeout(() => { setScrubbing(false); }, 800);
         } else {
           playerRef.current.seekTo(targetTime, true);
         }

@@ -72,6 +72,7 @@ export interface EditorState {
 
 export { ROUTES } from '@/data/routes';
 import { ROUTES } from '@/data/routes';
+import { ytPlayer } from '@/lib/playerBridge';
 
 // '' = no route selected (overview of all rides on the globe)
 export const NO_ROUTE = '';
@@ -168,7 +169,7 @@ export function useEditorState() {
       // The video is the clock. While YouTube hasn't started yet or is buffering, the ride
       // waits instead of running ahead (or – as before – being stopped by the buffering event
       // while the video then plays on: the "first play stops the map" bug).
-      const yt = window.__YT_PLAYER;
+      const yt = ytPlayer();
       const ps = yt?.getPlayerState?.();
       if (ps === 3 || ps === -1 || ps === 5) {
         lastTimeRef.current = now;

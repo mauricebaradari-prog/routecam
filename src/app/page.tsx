@@ -30,6 +30,7 @@ import FloatingLikes from '@/components/FloatingLikes';
 import { useDb } from '@/lib/db';
 import { phoneLayout, SPEEDO_H } from '@/lib/mobileSheet';
 import { rideSpeed } from '@/lib/speed';
+import { ytPlayer, editorState, setEditorState, setScrubbing, seekQuietly } from '@/lib/playerBridge';
 
 const YouTubeOverlay = dynamic(() => import('@/components/YouTubeOverlay'), { ssr: false });
 const GlobeMap = dynamic(() => import('@/components/GlobeMap'), { ssr: false });
@@ -75,7 +76,7 @@ export default function Home() {
   } = useEditorState();
 
   // shared with the video overlay (and handy for debugging) – also while no video window is mounted
-  useEffect(() => { window.__EDITOR_STATE = state; }, [state]);
+  useEffect(() => { setEditorState(state); }, [state]);
   const canAnimate = state.cities.length >= 2;
   // First load (and after deleting the active ride): no route selected → globe overview of all rides
   const hasRoute = !!state.activeRouteId && canAnimate;
@@ -192,7 +193,7 @@ export default function Home() {
     setFocus({ routeId: route.id, progress });
     let tries = 0;
     const waitForVideo = () => {
-      const yt = window.__YT_PLAYER;
+      const yt = ytPlayer();
       // the overlay loads the new video and pauses it ~1.5 s later – seek after that
       if (yt?.getVideoData?.()?.video_id === route.videoId) {
         setTimeout(() => {
@@ -210,15 +211,15 @@ export default function Home() {
     setFocus({ routeId: route.id, progress });
     let tries = 0;
     const waitForVideo = () => {
-      const yt = window.__YT_PLAYER;
+      const yt = ytPlayer();
       if (yt?.seekTo && yt.getIframe?.()?.isConnected && yt.getVideoData?.()?.video_id === route.videoId) {
         setTimeout(() => {
           const v = syncMapper(route).toVideo(progress);
           set('animationProgress', v);
-          window.__IS_SCRUBBING = true;
+          setScrubbing(true);
           yt.seekTo(v * (route.durationSeconds || 2056), true);
-          setTimeout(() => { window.__IS_SCRUBBING = false; }, 500);
-          if (!window.__EDITOR_STATE?.isAnimating) startAnimation();
+          setTimeout(() => { setScrubbing(false); }, 500);
+          if (!editorState()?.isAnimating) startAnimation();
         }, 500);
       } else if (++tries < 80) setTimeout(waitForVideo, 150);
     };
@@ -275,7 +276,7 @@ export default function Home() {
       if (!route) return;
       let tries = 0;
       const waitForPlayer = () => {
-        const yt = window.__YT_PLAYER;
+        const yt = ytPlayer();
         // still-mounted player (not one destroyed on an earlier visit) with this ride's video
         if (yt?.playVideo && yt.getIframe?.()?.isConnected && yt.getVideoData?.()?.video_id === route.videoId) {
           startAnimation();
@@ -284,7 +285,7 @@ export default function Home() {
           // the video's own play button still starts both.
           setTimeout(() => {
             const st = yt.getPlayerState?.();
-            if ((st === -1 || st === 5) && !window.__EDITOR_STATE?.isAnimating) startAnimation();
+            if ((st === -1 || st === 5) && !editorState()?.isAnimating) startAnimation();
           }, 1500);
         } else if (++tries < 80) setTimeout(waitForPlayer, 150);
       };
@@ -333,10 +334,8 @@ export default function Home() {
 
   function handleSeek(progress: number) {
     set('animationProgress', progress);
-    if (window.__YT_PLAYER) {
-      window.__IS_SCRUBBING = true;
-      window.__YT_PLAYER.seekTo(progress * (state.durationSeconds || 2056), true);
-      setTimeout(() => { window.__IS_SCRUBBING = false; }, 500);
+    if (ytPlayer()) {
+      seekQuietly(progress * (state.durationSeconds || 2056), 500);
     }
   }
 

@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { useConsent } from '@/lib/consent';
 import { onSignupWall, openSignupWall, type WallReason } from '@/lib/signupWall';
 import { t, rich, useT, k } from '@/lib/i18n';
+import { ytPlayer, editorState } from '@/lib/playerBridge';
 
 // Free sign-up wall: blurred background, what you get with an account, Google sign-in.
 // Opens on gated actions (see lib/signupWall.ts) and once per session while a visitor is
@@ -52,15 +53,15 @@ export default function SignupWall() {
   // A playing ride pauses while the wall is open, and continues on "Später"
   const resumeRef = useRef(false);
   const pauseRide = () => {
-    const st = window.__EDITOR_STATE;
-    const player = window.__YT_PLAYER;
+    const st = editorState();
+    const player = ytPlayer();
     if (st?.isAnimating && player?.pauseVideo) { resumeRef.current = true; try { player.pauseVideo(); } catch {} }
   };
   const dismiss = () => {
     setReason(null);
     if (resumeRef.current) {
       resumeRef.current = false;
-      try { window.__YT_PLAYER?.playVideo?.(); } catch {}
+      try { ytPlayer()?.playVideo?.(); } catch {}
     }
   };
 
@@ -77,7 +78,7 @@ export default function SignupWall() {
     let watched = 0;
     const iv = setInterval(() => {
       if (ss.get(AUTO_KEY)) return;
-      const st = window.__EDITOR_STATE;
+      const st = editorState();
       if (!st) return;
       if (st.isAnimating) watched += 1;
       if (st.activeRouteId) {
