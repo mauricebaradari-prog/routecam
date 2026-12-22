@@ -554,5 +554,11 @@
 "Weiterschauen": "Continuar a ver",
   "Ohne GPS-Aufzeichnung": "Sem gravação GPS",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Mostrar só passeios sem gravação GPS",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "O percurso é planeado ou estimado, não gravado. Faz de novo com a app tracker para teres percurso, velocidade e posição no vídeo exatos."
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "O percurso é planeado ou estimado, não gravado. Faz de novo com a app tracker para teres percurso, velocidade e posição no vídeo exatos.",
+  "Entspannt": "Tranquilo",
+  "Ausgewogen": "Equilibrado",
+  "Kurvig": "Com curvas",
+  "Anspruchsvoll": "Exigente",
+  "Anspruch der Strecke zeigen": "Mostrar dificuldade do percurso",
+  "Anspruch der Strecke ausblenden": "Ocultar dificuldade do percurso"
 }

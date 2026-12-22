@@ -554,5 +554,11 @@
 "Weiterschauen": "Verder kijken",
   "Ohne GPS-Aufzeichnung": "Zonder GPS-opname",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Alleen ritten zonder GPS-opname tonen",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "De route is gepland of geschat, niet opgenomen. Rijd hem opnieuw met de tracker-app voor exacte route, snelheid en positie in de video."
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "De route is gepland of geschat, niet opgenomen. Rijd hem opnieuw met de tracker-app voor exacte route, snelheid en positie in de video.",
+  "Entspannt": "Ontspannen",
+  "Ausgewogen": "Gemiddeld",
+  "Kurvig": "Bochtig",
+  "Anspruchsvoll": "Uitdagend",
+  "Anspruch der Strecke zeigen": "Moeilijkheid van de route tonen",
+  "Anspruch der Strecke ausblenden": "Moeilijkheid van de route verbergen"
 }

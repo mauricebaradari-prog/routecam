@@ -554,5 +554,11 @@
 "Weiterschauen": "متابعة المشاهدة",
   "Ohne GPS-Aufzeichnung": "بدون تسجيل GPS",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "عرض الرحلات التي ليس لها تسجيل GPS فقط",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "المسار مخطط أو تقديري وليس مسجلاً. قُدها مرة أخرى مع تطبيق التتبع للحصول على مسار وسرعة وموضع دقيق في الفيديو."
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "المسار مخطط أو تقديري وليس مسجلاً. قُدها مرة أخرى مع تطبيق التتبع للحصول على مسار وسرعة وموضع دقيق في الفيديو.",
+  "Entspannt": "هادئ",
+  "Ausgewogen": "متوازن",
+  "Kurvig": "كثير المنعطفات",
+  "Anspruchsvoll": "صعب",
+  "Anspruch der Strecke zeigen": "إظهار صعوبة المسار",
+  "Anspruch der Strecke ausblenden": "إخفاء صعوبة المسار"
 }

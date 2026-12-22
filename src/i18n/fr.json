@@ -554,5 +554,11 @@
 "Weiterschauen": "Continuer",
   "Ohne GPS-Aufzeichnung": "Sans enregistrement GPS",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Afficher uniquement les trajets sans enregistrement GPS",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "Le tracé est planifié ou estimé, pas enregistré. Refais le trajet avec l’app tracker pour un tracé, une vitesse et une position vidéo exacts."
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "Le tracé est planifié ou estimé, pas enregistré. Refais le trajet avec l’app tracker pour un tracé, une vitesse et une position vidéo exacts.",
+  "Entspannt": "Tranquille",
+  "Ausgewogen": "Équilibré",
+  "Kurvig": "Sinueux",
+  "Anspruchsvoll": "Exigeant",
+  "Anspruch der Strecke zeigen": "Afficher la difficulté du parcours",
+  "Anspruch der Strecke ausblenden": "Masquer la difficulté du parcours"
 }

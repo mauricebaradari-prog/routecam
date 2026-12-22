@@ -554,5 +554,11 @@
 "Weiterschauen": "Смотреть дальше",
   "Ohne GPS-Aufzeichnung": "Без GPS-записи",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Показать только поездки без GPS-записи",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "Маршрут запланирован или оценён, а не записан. Проедь его снова с приложением-трекером, чтобы маршрут, скорость и позиция в видео были точными."
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "Маршрут запланирован или оценён, а не записан. Проедь его снова с приложением-трекером, чтобы маршрут, скорость и позиция в видео были точными.",
+  "Entspannt": "Спокойно",
+  "Ausgewogen": "Умеренно",
+  "Kurvig": "Извилисто",
+  "Anspruchsvoll": "Сложно",
+  "Anspruch der Strecke zeigen": "Показать сложность маршрута",
+  "Anspruch der Strecke ausblenden": "Скрыть сложность маршрута"
 }

@@ -554,5 +554,11 @@
 "Weiterschauen": "继续观看",
   "Ohne GPS-Aufzeichnung": "无 GPS 记录",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "只显示没有 GPS 记录的骑行",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "这条路线是规划或估算的，不是记录的。用追踪器应用再骑一次，路线、速度和视频位置就会准确。"
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "这条路线是规划或估算的，不是记录的。用追踪器应用再骑一次，路线、速度和视频位置就会准确。",
+  "Entspannt": "轻松",
+  "Ausgewogen": "适中",
+  "Kurvig": "多弯",
+  "Anspruchsvoll": "有挑战",
+  "Anspruch der Strecke zeigen": "显示路线难度",
+  "Anspruch der Strecke ausblenden": "隐藏路线难度"
 }

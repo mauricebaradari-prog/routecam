@@ -554,5 +554,11 @@
 "Weiterschauen": "आगे देखें",
   "Ohne GPS-Aufzeichnung": "GPS रिकॉर्डिंग नहीं",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "केवल बिना GPS रिकॉर्डिंग वाली राइड दिखाएं",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "रूट योजनाबद्ध या अनुमानित है, रिकॉर्ड नहीं किया गया। सटीक रूट, गति और वीडियो में स्थिति के लिए ट्रैकर ऐप से इसे फिर से चलाएं।"
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "रूट योजनाबद्ध या अनुमानित है, रिकॉर्ड नहीं किया गया। सटीक रूट, गति और वीडियो में स्थिति के लिए ट्रैकर ऐप से इसे फिर से चलाएं।",
+  "Entspannt": "आरामदायक",
+  "Ausgewogen": "संतुलित",
+  "Kurvig": "घुमावदार",
+  "Anspruchsvoll": "चुनौतीपूर्ण",
+  "Anspruch der Strecke zeigen": "रूट की कठिनाई दिखाएं",
+  "Anspruch der Strecke ausblenden": "रूट की कठिनाई छिपाएं"
 }

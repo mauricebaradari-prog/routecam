@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { Play, Pause, Video, Volume2, VolumeX } from 'lucide-react';
+import SkillRoad from '@/components/icons/SkillRoad';
 import { useBentoActive, useBentoTileBox } from '@/lib/bento';
 import NextRideCard from '@/components/NextRideCard';
 import { findNextRide } from '@/lib/nextRide';
@@ -60,6 +61,7 @@ export default function Home() {
   }, [openModal]);
   const [initialVideoPos, setInitialVideoPos] = useState<{ x: number; y: number; key?: string } | null>(null);
   // der Knopf erscheint erst mit einer Fahrt (nur im Browser) – daher direkt aus dem Speicher lesen
+  const [skill, setSkill] = useState(false); // Route nach Anspruch einfärben
   const [muted, setMuted] = useState(() => typeof window !== 'undefined' && isVideoMuted());
   const videoSideRef = useRef<{ key: string; side: number } | null>(null);
   // windows on the map: elevation profile on; the speedometer only for rides with a GPS time axis (desktop)
@@ -381,6 +383,8 @@ export default function Home() {
           gpxElevation={gpxElevation}
           showVelocity={showVelocity && hasRoute}
           rideSpeedStats={rideSpeedStats}
+          skill={skill}
+          onToggleSkill={() => setSkill(v => !v)}
           durationSeconds={state.durationSeconds}
           onSeek={p => handleSeek(sync.toVideo(p))}
           onSeekPlay={p => { handleSeek(sync.toVideo(p)); if (!state.isAnimating) startAnimation(); }}
@@ -556,6 +560,20 @@ export default function Home() {
               aria-label={muted ? t('Ton einschalten') : t('Ton ausschalten')}
             >
               {muted ? <VolumeX size={18} className="text-[#CCFF00]" /> : <Volume2 size={18} className="text-white" />}
+            </button>
+            {/* „Skill“: Route und Höhenprofil nach Anspruch einfärben (grün → rot), mit Legende unten */}
+            <button
+              onClick={() => setSkill(v => !v)}
+              aria-pressed={skill}
+              className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-all border ${
+                skill
+                  ? 'bg-[#CCFF00]/20 text-[#CCFF00] border-[#CCFF00]/50'
+                  : 'bg-black/50 text-white border-white/10 hover:bg-black/70'
+              }`}
+              title={skill ? t('Anspruch der Strecke ausblenden') : t('Anspruch der Strecke zeigen')}
+              aria-label={skill ? t('Anspruch der Strecke ausblenden') : t('Anspruch der Strecke zeigen')}
+            >
+              <SkillRoad size={18} />
             </button>
             </>)}
           </div>

@@ -554,5 +554,11 @@
 "Weiterschauen": "Keep watching",
   "Ohne GPS-Aufzeichnung": "No GPS recording",
   "Nur Fahrten ohne GPS-Aufzeichnung zeigen": "Show only rides without a GPS recording",
-  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "The route is planned or estimated, not recorded. Ride it again with the tracker app to get the exact route, speed and video position."
+  "Die Strecke ist geplant oder geschätzt, nicht aufgezeichnet. Neu fahren mit der Tracker-App, dann stimmen Strecke, Tempo und Position im Video.": "The route is planned or estimated, not recorded. Ride it again with the tracker app to get the exact route, speed and video position.",
+  "Entspannt": "Relaxed",
+  "Ausgewogen": "Balanced",
+  "Kurvig": "Twisty",
+  "Anspruchsvoll": "Demanding",
+  "Anspruch der Strecke zeigen": "Show road difficulty",
+  "Anspruch der Strecke ausblenden": "Hide road difficulty"
 }

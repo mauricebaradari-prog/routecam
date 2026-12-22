@@ -6,6 +6,9 @@ import { GripHorizontal, Mountain } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
 import { Rnd } from 'react-rnd';
 import { lineAtZoom } from '@/lib/lineLod';
+import { skillRuns, splitRun, SKILL_LEVELS, type SkillRun } from '@/lib/skill';
+import SkillLegend from '@/components/globe/SkillLegend';
+import SkillRoad from '@/components/icons/SkillRoad';
 import { stackRef, stackDragged } from '@/lib/windowStack';
 import { useBentoRect, bentoStyle } from '@/lib/bento';
 import { lockIframes, unlockIframes } from '@/lib/dragGuard';
@@ -76,6 +79,9 @@ interface GlobeMapProps {
   speedNow?: number | null;
   /** Ø (ohne Standzeiten) und Höchsttempo der ganzen Fahrt – fürs Tacho-Fenster */
   rideSpeedStats?: { avgKmh: number; maxKmh: number } | null;
+  /** „Skill“ an: Route und Höhenprofil nach Anspruch einfärben, Legende zeigen */
+  skill?: boolean;
+  onToggleSkill?: () => void;
 }
 
 
@@ -115,6 +121,8 @@ export default function GlobeMap({
   speedAt = null,
   speedNow = null,
   rideSpeedStats = null,
+  skill = false,
+  onToggleSkill,
 }: GlobeMapProps) {
   useT();
   const lang = useLang(); // pins carry translated labels ("Start"/"Ziel")
@@ -508,6 +516,14 @@ export default function GlobeMap({
   const distanceTextRef = React.useRef<HTMLSpanElement>(null);
   const distanceTimeRef = React.useRef<HTMLSpanElement>(null);
   const fullSvgPathRef = React.useRef<SVGPathElement>(null);
+  // „Skill“: Abschnitte der offenen Fahrt nach Anspruch; je Stufe ein Pfad für gefahren und einer für voraus
+  const [skillSections, setSkillSections] = useState<SkillRun[]>([]);
+  const skillRef = React.useRef<{ on: boolean; runs: SkillRun[] }>({ on: false, runs: [] });
+  skillRef.current = { on: skill, runs: skillSections };
+  const skillDoneRefs = React.useRef<(SVGPathElement | null)[]>([]);
+  const skillAheadRefs = React.useRef<(SVGPathElement | null)[]>([]);
+  // the lines are only redrawn when the map or the vehicle moves – so draw once after switching
+  useEffect(() => { updateSvgOverlayRef.current?.(); }, [skill, skillSections]);
   const pulseSvgPathRef = React.useRef<SVGPathElement>(null); // light that runs along the open ride, start → end, endlessly
   const inactiveSvgPathRef = React.useRef<SVGPathElement>(null);
   const svgPathRef = React.useRef<SVGPathElement>(null);
@@ -728,6 +744,28 @@ export default function GlobeMap({
                fullSvgPathRef.current.setAttribute('d', '');
                pulseSvgPathRef.current?.setAttribute('d', '');
              }
+          }
+
+          // „Skill“: gefahrene Strecke in voller Farbe, was noch kommt halbtransparent und dünner
+          if (skillRef.current.on) {
+            const done: string[][] = SKILL_LEVELS.map(() => []), ahead: string[][] = SKILL_LEVELS.map(() => []);
+            const add = (coords: [number, number][], arr: string[]) => {
+              if (coords.length < 2) return;
+              lastP = null;
+              for (const c of coords) pushPt(mapRef.current!.project(c), arr);
+            };
+            for (const run of fullPts.length ? skillRef.current.runs : []) {
+              const inside = currentProgress > run.from && currentProgress < run.to;
+              if (inside) {
+                const cut = splitRun(run, currentProgress);
+                add(cut.done, done[run.level]);
+                add(cut.ahead, ahead[run.level]);
+              } else add(lineAtZoom(run.coords, zoomNow) as [number, number][], (currentProgress >= run.to ? done : ahead)[run.level]);
+            }
+            SKILL_LEVELS.forEach((_, l) => {
+              skillDoneRefs.current[l]?.setAttribute('d', done[l].join(' '));
+              skillAheadRefs.current[l]?.setAttribute('d', ahead[l].join(' '));
+            });
           }
 
           const inactiveSegments: string[] = [];
@@ -1311,6 +1349,8 @@ export default function GlobeMap({
     if (allFeatures.length > 0) {
       const allCoords = allFeatures.flatMap(f => (f.geometry as GeoJSON.LineString).coordinates as [number, number][]);
       fullRouteCoordsRef.current = allCoords;
+      // GPS-Fahrten: die aufgezeichneten Punkte (die gezeichnete Linie ist geglättet); sonst die Straßenlinie
+      setSkillSections(skillRuns(cities.length > 12 ? cities.map(c => [c.lng, c.lat] as [number, number]) : allCoords));
       geometryKeyRef.current = `${cities[0]?.id}:${cities.length}`;
       rebuildCommentMarkers();
       rebuildOverlapMarkers();
@@ -1614,9 +1654,17 @@ export default function GlobeMap({
           </linearGradient>
         </defs>
         {/* Touch: alle Routen deckend in der Routenfarbe (Neongrün) – auch während der Wiedergabe, ohne Transparenz */}
-        <path ref={fullSvgPathRef} fill="none" stroke={animationProgress === 0 || coarsePointer ? routeColor : 'rgba(255, 255, 255, 0.3)'} strokeWidth={routeWidth * 1.5 + 2} strokeLinecap="round" strokeLinejoin="round" />
+        <path ref={fullSvgPathRef} visibility={skill ? 'hidden' : undefined} fill="none" stroke={animationProgress === 0 || coarsePointer ? routeColor : 'rgba(255, 255, 255, 0.3)'} strokeWidth={routeWidth * 1.5 + 2} strokeLinecap="round" strokeLinejoin="round" />
         <path ref={inactiveSvgPathRef} fill="none" stroke={routeColor} strokeWidth={routeWidth * 1.5 + 2} strokeLinecap="round" strokeLinejoin="round" opacity={coarsePointer ? 1 : 0.5} />
-        <path ref={svgPathRef} fill="none" stroke="url(#routeGrad)" strokeWidth={routeWidth * 1.5} strokeLinecap="round" strokeLinejoin="round" style={{ filter: coarsePointer ? undefined : 'drop-shadow(0 0 8px rgba(204,255,0,0.8))' }} />
+        <path ref={svgPathRef} visibility={skill ? 'hidden' : undefined} fill="none" stroke="url(#routeGrad)" strokeWidth={routeWidth * 1.5} strokeLinecap="round" strokeLinejoin="round" style={{ filter: coarsePointer ? undefined : 'drop-shadow(0 0 8px rgba(204,255,0,0.8))' }} />
+        {skill && (<>
+          {SKILL_LEVELS.map((l, i) => (
+            <path key={`ahead-${l.label}`} ref={el => { skillAheadRefs.current[i] = el; }} fill="none" stroke={l.color} strokeOpacity={0.6} strokeWidth={routeWidth * 1.5 + 1} strokeLinecap="butt" strokeLinejoin="round" />
+          ))}
+          {SKILL_LEVELS.map((l, i) => (
+            <path key={`done-${l.label}`} ref={el => { skillDoneRefs.current[i] = el; }} fill="none" stroke={l.color} strokeWidth={routeWidth * 1.5 + 3} strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+        </>)}
         <path ref={pulseSvgPathRef} className="rc-route-pulse" pathLength={1} fill="none" stroke="#FFFFFF" strokeWidth={routeWidth * 1.5 + 1} strokeLinecap="round" strokeLinejoin="round" style={{ filter: coarsePointer ? undefined : 'drop-shadow(0 0 6px rgba(204,255,0,0.9))' }} />
       </svg>
       <div 
@@ -1651,9 +1699,19 @@ export default function GlobeMap({
         <RecenterButton detached={followDetached} onClick={recenter} containerRef={containerRef} extraBottom={sheetOpen && !landscape ? sheetPx() : 0}
           label={animationProgress > 0 ? t('Zurück zum Video') : t('Zurück zur Route')} />
       )}
+      {skill && cities.length >= 2 && skillSections.length > 0 && <SkillLegend phoneBottom={isMobile ? `calc(${landscape ? '0px' : SHEET_H} + 42px)` : undefined} />}
+      {/* Smartphone: die Knopfspalte links gibt es dort nicht – „Skill“ sitzt über „Zurück zur Position“ */}
+      {isMobile && cities.length >= 2 && onToggleSkill && (
+        <button type="button" onClick={onToggleSkill} aria-pressed={skill} aria-label={skill ? t('Anspruch der Strecke ausblenden') : t('Anspruch der Strecke zeigen')}
+          className={`fixed right-5 z-30 w-11 h-11 flex items-center justify-center rounded-full border shadow-xl ${skill ? 'bg-[#CCFF00] border-[#CCFF00] text-black' : 'bg-black/75 border-white/15 text-white'}`}
+          style={{ bottom: `calc(${landscape ? '0px' : SHEET_H} + 94px)` }}>
+          <SkillRoad size={20} />
+        </button>
+      )}
 
       </div>
       {showElevation && elevationProfile && (() => {
+        const skillOn = skill && skillSections.length > 0;
         const content = (
           <div style={{ width: '100%', height: '100%', background: isMobile ? 'transparent' : 'linear-gradient(180deg, rgba(17,17,17,0.6) 0%, rgba(17,17,17,0.4) 100%)', borderRadius: isMobile ? '0' : '12px', border: isMobile ? 'none' : '1px solid rgba(255,255,255,0.08)', padding: '16px', backdropFilter: isMobile ? 'none' : 'blur(12px)', boxShadow: isMobile ? 'none' : '0 8px 32px rgba(0,0,0,0.4)', pointerEvents: 'auto', cursor: isMobile || elevRect ? 'default' : 'grab', ...(elevRect ? { display: 'flex', flexDirection: 'column' } : {}) }} className={isMobile || elevRect ? "" : "active:cursor-grabbing"}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }} className="pointer-events-none">
@@ -1809,9 +1867,23 @@ export default function GlobeMap({
                           <stop offset="0%" stopColor="#FFFFFF" />
                           <stop offset="100%" stopColor={routeColor} />
                         </linearGradient>
+                        {/* „Skill“: harte Farbwechsel je Abschnitt, ab der aktuellen Stelle blasser */}
+                        {skillOn && (['Fill', 'Line'] as const).map(kind => (
+                          <linearGradient key={kind} id={`elevSkill${kind}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
+                            {skillSections.flatMap(run => {
+                              const color = SKILL_LEVELS[run.level].color;
+                              const cut = Math.max(run.from, Math.min(run.to, animationProgress));
+                              const [full, pale] = kind === 'Fill' ? [0.42, 0.18] : [1, 0.6];
+                              return [[run.from, cut, full], [cut, run.to, pale]].filter(([a, b]) => b > a).flatMap(([a, b, o]) => [
+                                <stop key={`${a}-a-${o}`} offset={a} stopColor={color} stopOpacity={o} />,
+                                <stop key={`${b}-b-${o}`} offset={b} stopColor={color} stopOpacity={o} />,
+                              ]);
+                            })}
+                          </linearGradient>
+                        ))}
                       </defs>
-                      <path d={path} fill="url(#elevGrad)" opacity={0.5} />
-                      <path d={path.replace(' L 100,100 Z', '').replace('M 0,100 L ', 'M ')} fill="none" stroke="url(#elevLineGrad)" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d={path} fill={skillOn ? 'url(#elevSkillFill)' : 'url(#elevGrad)'} opacity={skillOn ? 1 : 0.5} />
+                      <path d={path.replace(' L 100,100 Z', '').replace('M 0,100 L ', 'M ')} fill="none" stroke={skillOn ? 'url(#elevSkillLine)' : 'url(#elevLineGrad)'} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
                       {/* Tempo als gepunktete Linie – ohne eigene Skala, 0 unten bis Höchsttempo oben */}
                       {speedProfile && (
                         <path
