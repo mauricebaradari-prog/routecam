@@ -137,10 +137,11 @@ body.is-dragging iframe {
   background: #CCFF00; border: 2px solid #0b0d10; box-shadow: 0 0 0 2px rgba(204,255,0,0.35), 0 0 12px rgba(204,255,0,0.6);
 }
 .rc-route-hover-time {
-  position: absolute; left: 0; top: -34px; transform: translateX(-50%);
+  position: absolute; left: 0; bottom: 13px; transform: translateX(-50%); text-align: center;
   background: rgba(15,15,15,0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px;
   padding: 2px 6px; color: #CCFF00; font: 600 11px/1.4 var(--font-geist-mono, ui-monospace, monospace); white-space: nowrap;
 }
+.rc-route-hover-skill { display: none; font: 600 12px/1.4 var(--font-geist-sans, system-ui, sans-serif); }
 
 /* Scrollable without a visible scrollbar (community comment list) */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

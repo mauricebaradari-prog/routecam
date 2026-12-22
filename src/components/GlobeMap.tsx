@@ -593,9 +593,10 @@ export default function GlobeMap({
       // Nearest point on the drawn line in screen space; hovering shows a dot with the target time.
       const hoverEl = document.createElement('div');
       hoverEl.className = 'rc-route-hover';
-      hoverEl.innerHTML = '<span class="rc-route-hover-dot"></span><span class="rc-route-hover-time"></span>';
+      hoverEl.innerHTML = '<span class="rc-route-hover-dot"></span><span class="rc-route-hover-time"><span></span><span class="rc-route-hover-skill"></span></span>';
       map.getContainer().appendChild(hoverEl);
       const hoverTime = hoverEl.querySelector('.rc-route-hover-time') as HTMLSpanElement;
+      const [hoverClock, hoverSkill] = Array.from(hoverTime.children) as HTMLSpanElement[];
 
       const nearestOnRoute = (pt: { x: number; y: number }, tolerancePx = 14, coords: [number, number][] = fullRouteCoordsRef.current) => {
         if (coords.length < 2) return null;
@@ -654,7 +655,15 @@ export default function GlobeMap({
             hoverEl.style.display = 'block';
             hoverEl.style.transform = `translate(${hit.x}px, ${hit.y}px)`;
             hoverTime.style.display = '';
-            hoverTime.textContent = formatCommentTime(routeToTimeRef.current(hit.progress) * (durationRef.current || 0));
+            hoverClock.textContent = formatCommentTime(routeToTimeRef.current(hit.progress) * (durationRef.current || 0));
+            // „Skill“ an: Stufe dieser Stelle unter der Zeit
+            const { on, runs } = skillRef.current;
+            const run = on ? runs.find(x => hit.progress <= x.to) ?? runs[runs.length - 1] : undefined;
+            hoverSkill.style.display = run ? 'block' : 'none';
+            if (run) {
+              hoverSkill.textContent = t(SKILL_LEVELS[run.level].label);
+              hoverSkill.style.color = SKILL_LEVELS[run.level].color;
+            }
             map.getCanvas().style.cursor = 'pointer';
           } else if (other) {
             hoverEl.style.display = 'block';
