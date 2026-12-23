@@ -978,9 +978,9 @@ function rcDem(){
       </div>
     </div>
     <div class="counter">
-      <b id="counter" data-to="32502">0:00:00</b>
+      <b id="counter" data-to="35426">0:00:00</b>
       <span>hours of onboard video worldwide, synced on the 3D globe</span>
-      <b class="km" id="counterKm" data-to="451">0 km</b>
+      <b class="km" id="counterKm" data-to="493">0 km</b>
       <span>of roads ridden on camera</span>
     </div>
   </div>
@@ -1326,12 +1326,17 @@ function rcDem(){
   /* Zähler zählt hoch, sobald sichtbar */
   var c=document.getElementById('counter'),target=+c.dataset.to,done=false;
   function fmt(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
-  function run(){if(done)return;done=true;if(reduce){c.textContent=fmt(target);return}
-    var t0=null;function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/2200,1);c.textContent=fmt(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
-  /* Kilometer zählen mit hoch */
-  var ck=document.getElementById('counterKm'),kmT=ck?+ck.dataset.to:0;
-  function runKm(){if(!ck)return;if(reduce){ck.textContent=kmT.toLocaleString('en-US')+' km';return}
-    var t0=null;function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/2200,1);ck.textContent=Math.round(kmT*(1-Math.pow(1-p,3))).toLocaleString('en-US')+' km';if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+  /* Zähler: schnell hochzählen, zum Ende hin abbremsen, danach live weiter – Zeit im Sekundentakt, Kilometer im Schnitt der Fahrten */
+  var ck=document.getElementById('counterKm'),kmT=ck?+ck.dataset.to:0,kmPerSec=target?kmT/target:0;
+  function fmtKm(k){return k.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' km'}
+  function show(sec,km){c.textContent=fmt(Math.floor(sec));if(ck)ck.textContent=fmtKm(km)}
+  function run(){if(done)return;done=true;
+    var D=reduce?0:3600,t0=performance.now();
+    function live(){var el=Math.max(0,(performance.now()-t0-D)/1000);show(target+el,kmT+el*kmPerSec)}
+    if(!D){live();setInterval(live,250);return}
+    function step(t){var p=Math.min((t-t0)/D,1),e=1-Math.pow(1-p,5);show(target*e,kmT*e);if(p<1)requestAnimationFrame(step);else{live();setInterval(live,250)}}
+    requestAnimationFrame(step)}
+  function runKm(){}
   if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){run();runKm();o.disconnect()}},{threshold:.5}).observe(c)}else{run();runKm()}
 
   /* Segment-Tabs auf dem großen Media */
