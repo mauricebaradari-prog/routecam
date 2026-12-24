@@ -3,7 +3,7 @@ import type { City } from '@/hooks/useEditorState';
 /** what a ride needs here (GlobeMap's `routes` prop) */
 export interface LineRoute { id: string; cities: City[]; forceStraight?: boolean; source?: 'track' }
 import { greatCircleArc } from '@/lib/geo';
-import { smoothCoords } from './geometry';
+import { smoothLine } from '@/lib/smoothLine';
 
 export interface InactiveLine { id: string; coords: [number, number][]; bbox: [number, number, number, number] }
 export interface InactiveInfo { id: string; center: [number, number]; bbox: [[number, number], [number, number]] }
@@ -51,21 +51,20 @@ export async function buildInactiveRoutes(routes: LineRoute[], cities: City[], c
   for (const route of routes) {
     const isActive = route.cities.length === cities.length && route.cities.every((c, i) => c.id === cities[i].id);
     if (isActive) continue;
-    const line: [number, number][] = [];
+    let line: [number, number][] = [];
     let minX = 180, minY = 90, maxX = -180, maxY = -90;
     for (const c of route.cities) { minX = Math.min(minX, c.lng); maxX = Math.max(maxX, c.lng); minY = Math.min(minY, c.lat); maxY = Math.max(maxY, c.lat); }
     if (route.cities.length) info.push({ id: route.id, center: [(minX + maxX) / 2, (minY + maxY) / 2], bbox: [[minX, minY], [maxX, maxY]] });
     for (let i = 0; i < route.cities.length - 1; i++) {
       const cacheKey = `${route.cities[i].id}-${route.cities[i+1].id}`;
       const coords = cache[cacheKey] || greatCircleArc(route.cities[i], route.cities[i + 1], route.source === 'track' ? 1 : 120);
-      const finalCoords = route.forceStraight ? smoothCoords(coords, 3) : coords;
-      allCoordSegments.push(finalCoords);
-      for (const c of finalCoords) line.push(c as [number, number]);
-      allFeatures.push({
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'LineString', coordinates: coords }
-      });
+      for (const c of line.length ? coords.slice(1) : coords) line.push(c as [number, number]);
+    }
+    // eine Linie je Fahrt: rundet auch über die Punkte hinweg ab und lässt sich je Zoom vereinfachen
+    if (route.forceStraight) line = smoothLine(line);
+    if (line.length > 1) {
+      allCoordSegments.push(line);
+      allFeatures.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } });
     }
     if (line.length > 1) {
       let x0 = 180, y0 = 90, x1 = -180, y1 = -90;

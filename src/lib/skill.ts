@@ -1,6 +1,8 @@
 // "Skill": how demanding a road is, section by section, from the shape of the line alone
 // (curves per km, share of tight bends, hairpins) – not from the speed that was ridden.
 // 0–100, shown as four levels from green to red.
+import { atIndex, cumulative, smoothOrigin } from '@/lib/smoothLine';
+
 type Coord = [number, number]; // lng, lat
 
 export const SKILL_LEVELS = [
@@ -46,9 +48,13 @@ function scoreOf(turns: number[]): number {
   return (100 * (density * 0.35 + radius * 0.35 + hair * 0.15)) / 0.85;
 }
 
-/** Splits a route into stretches of one level each (start → end, without gaps). */
-export function skillRuns(coords: Coord[]): SkillRun[] {
-  if (coords.length < 2) return [];
+/**
+ * Splits a route into stretches of one level each (start → end, without gaps).
+ * Rated by the recorded points `coords`; the pieces of line are cut from `drawn` – the line on the map
+ * (smoothLine(coords), or the road itself) – so that colours, normal line and pin match exactly.
+ */
+export function skillRuns(coords: Coord[], drawn: Coord[] = coords): SkillRun[] {
+  if (coords.length < 2 || drawn.length < 2) return [];
   const kx = EARTH * RAD * Math.cos(coords[0][1] * RAD), ky = EARTH * RAD;
   const cum = [0];
   for (let i = 1; i < coords.length; i++) {
@@ -88,12 +94,27 @@ export function skillRuns(coords: Coord[]): SkillRun[] {
   // a single section between two equal neighbours only flickers – take their level
   for (let i = 1; i < levels.length - 1; i++) if (levels[i - 1] === levels[i + 1]) levels[i] = levels[i - 1];
 
+  // recorded distance → distance along the drawn line (rounded corners make it a little shorter)
+  const drawnCum = cumulative(drawn);
+  const drawnTotal = drawnCum[drawnCum.length - 1] || 1;
+  const origin = drawn === coords ? coords.map((_, i) => i) : smoothOrigin(coords.length);
+  const recorded = origin.map(x => atIndex(cum, x));
+  let k = 1;
+  const toDrawn = (d: number) => {
+    if (d >= total) return drawnTotal;
+    while (k < recorded.length - 1 && recorded[k] < d) k++;
+    const f = (d - recorded[k - 1]) / (recorded[k] - recorded[k - 1] || 1);
+    return drawnCum[k - 1] + (drawnCum[k] - drawnCum[k - 1]) * Math.max(0, Math.min(1, f));
+  };
+
   const runs: SkillRun[] = [];
+  let start = 0;
   for (let i = 0; i < levels.length;) {
     let j = i;
     while (j < levels.length && levels[j] === levels[i]) j++;
-    const a = i * SECTION, b = j === levels.length ? total : j * SECTION;
-    runs.push({ from: a / total, to: b / total, level: levels[i], ...slice(coords, cum, a, b) });
+    const end = j === levels.length ? drawnTotal : toDrawn(j * SECTION);
+    runs.push({ from: start / drawnTotal, to: end / drawnTotal, level: levels[i], ...slice(drawn, drawnCum, start, end) });
+    start = end;
     i = j;
   }
   return runs;

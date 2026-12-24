@@ -6,6 +6,7 @@ import { GripHorizontal, Mountain } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
 import { Rnd } from 'react-rnd';
 import { lineAtZoom } from '@/lib/lineLod';
+import { smoothLine } from '@/lib/smoothLine';
 import { skillRuns, splitRun, SKILL_LEVELS, type SkillRun } from '@/lib/skill';
 import SkillLegend from '@/components/globe/SkillLegend';
 import SkillRoad from '@/components/icons/SkillRoad';
@@ -25,7 +26,7 @@ import PeaceHand from '@/components/icons/PeaceHand';
 import { createPortal } from 'react-dom';
 import { SHEET_ELEV_H, SHEET_H, sheetPx, phoneLayout, sheetPadding, SPEEDO_H } from '@/lib/mobileSheet';
 import { t, useT, useLang } from '@/lib/i18n';
-import { getDistance, distance, smoothCoords, viewWithMargin, bboxOf, bboxHits, headingOnPath, IS_COARSE, CLUSTER_ZOOM, CLUSTER_RADIUS_PX, OVERVIEW_VIEW } from '@/components/globe/geometry';
+import { getDistance, distance, viewWithMargin, bboxOf, bboxHits, headingOnPath, IS_COARSE, CLUSTER_ZOOM, CLUSTER_RADIUS_PX, OVERVIEW_VIEW } from '@/components/globe/geometry';
 import { PEACE_SVG, getCityMarkerHTML } from '@/components/globe/markers';
 import { GAUGE_MAX_KMH } from '@/components/globe/GaugeStat';
 import SpeedometerPanel from '@/components/globe/SpeedometerPanel';
@@ -1060,11 +1061,11 @@ export default function GlobeMap({
         if (isActive) continue;
         
         // --- YOUTUBE PREVIEW MARKER ON EXACT ROUTE MIDPOINT ---
-        let allRouteCoords: [number, number][] = [];
+        const allRouteCoords: [number, number][] = [];
         for (let i = 0; i < route.cities.length - 1; i++) {
             const cacheKey = `${route.cities[i].id}-${route.cities[i+1].id}`;
             const coords = osrmCacheRef.current[cacheKey] || greatCircleArc(route.cities[i], route.cities[i + 1], route.source === 'track' ? 1 : 120);
-            allRouteCoords = allRouteCoords.concat(coords);
+            allRouteCoords.push(...coords);
         }
         
         if (allRouteCoords.length > 0) {
@@ -1323,7 +1324,7 @@ export default function GlobeMap({
     }
 
     if (activeRoute?.forceStraight) {
-      routeFullCoords = smoothCoords(routeFullCoords, 3);
+      routeFullCoords = smoothLine(routeFullCoords);
       // Re-map segment distances roughly (smoothing shrinks distance slightly, but close enough for animation)
     }
 
@@ -1358,8 +1359,10 @@ export default function GlobeMap({
     if (allFeatures.length > 0) {
       const allCoords = allFeatures.flatMap(f => (f.geometry as GeoJSON.LineString).coordinates as [number, number][]);
       fullRouteCoordsRef.current = allCoords;
-      // GPS-Fahrten: die aufgezeichneten Punkte (die gezeichnete Linie ist geglättet); sonst die Straßenlinie
-      setSkillSections(skillRuns(cities.length > 12 ? cities.map(c => [c.lng, c.lat] as [number, number]) : allCoords));
+      // bewertet nach den aufgezeichneten Punkten, gezeichnet auf derselben (abgerundeten) Linie wie die normale Strecke
+      setSkillSections(activeRoute?.forceStraight && activeRoute.source === 'track'
+        ? skillRuns(cities.map(c => [c.lng, c.lat] as [number, number]), allCoords)
+        : skillRuns(allCoords));
       geometryKeyRef.current = `${cities[0]?.id}:${cities.length}`;
       rebuildCommentMarkers();
       rebuildOverlapMarkers();

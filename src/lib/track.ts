@@ -130,19 +130,24 @@ export function trackStats(points: TrackPoint[]): TrackStats {
   };
 }
 
-// Douglas-Peucker, tightening/loosening the tolerance until at most `maxPoints` remain.
-export function simplifyTrack(points: TrackPoint[], maxPoints = 400): TrackPoint[] {
+// Points kept of a recording. At upload the whole recording is thinned only slightly, because the sync
+// editor may cut it down to a short part; the final number is set after that cut (trimRoute).
+export const UPLOAD_POINTS = 3000;
+export const RIDE_POINTS = 800; // ≈ 1–2 m accuracy on a 20 km mountain road
+
+// Douglas-Peucker, loosening the tolerance in small steps until at most `maxPoints` remain.
+export function simplifyTrack<P extends { lat: number; lng: number }>(points: P[], maxPoints = RIDE_POINTS): P[] {
   if (points.length <= maxPoints) return points;
-  let tol = 0.000005; // in degrees, ≈ 0.5 m; doubled until the point budget fits
+  let tol = 0.000005; // in degrees, ≈ 0.5 m
   let result = points;
-  for (let i = 0; i < 20 && result.length > maxPoints; i++) {
+  for (let i = 0; i < 60 && result.length > maxPoints; i++) {
     result = douglasPeucker(points, tol);
-    tol *= 2;
+    tol *= 1.2;
   }
   return result;
 }
 
-function douglasPeucker(pts: TrackPoint[], tol: number): TrackPoint[] {
+function douglasPeucker<P extends { lat: number; lng: number }>(pts: P[], tol: number): P[] {
   const keep = new Uint8Array(pts.length);
   keep[0] = keep[pts.length - 1] = 1;
   const stack: [number, number][] = [[0, pts.length - 1]];
@@ -161,7 +166,7 @@ function douglasPeucker(pts: TrackPoint[], tol: number): TrackPoint[] {
   return pts.filter((_, i) => keep[i]);
 }
 
-function segDist2(p: TrackPoint, a: TrackPoint, b: TrackPoint): number {
+function segDist2(p: { lat: number; lng: number }, a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const k = Math.cos((a.lat * Math.PI) / 180); // squash longitude
   const px = p.lng * k, py = p.lat, ax = a.lng * k, ay = a.lat, bx = b.lng * k, by = b.lat;
   const dx = bx - ax, dy = by - ay;

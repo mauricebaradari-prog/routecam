@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ROUTES, type RouteConfig } from '@/hooks/useEditorState';
-import { simplifyTrack, sampleElevation, trackStats, type TrackPoint } from '@/lib/track';
+import { simplifyTrack, UPLOAD_POINTS, RIDE_POINTS, sampleElevation, trackStats, type TrackPoint } from '@/lib/track';
 import { buildEstimatedTimeline, type BaseTime } from '@/lib/estimatedTimeline';
 import { buildTimeline } from '@/lib/trackSync';
 import { applyPlaceNamesAll } from '@/lib/placeNames';
@@ -125,8 +125,9 @@ export function routeFromTrack(opts: {
   baseTime?: BaseTime; // Strecke ohne Zeitstempel: geschätzte Fahrzeit je Stelle (z. B. aus Google Maps)
 }): RouteConfig {
   const id = `user-${Date.now().toString(36)}`;
-  const pts = simplifyTrack(opts.points, 400);
   const recorded = buildTimeline(opts.points); // undefined when the file has no timestamps
+  // mit Zeitstempeln wird im Sync-Fenster noch zugeschnitten – bis dahin fein lassen (siehe trimRoute)
+  const pts = simplifyTrack(opts.points, recorded ? UPLOAD_POINTS : RIDE_POINTS);
   // ohne Zeitstempel: geschätzte Zeitachse (lässt sich im Sync-Fenster mit Stopps und Passpunkten verbessern)
   const estimated = recorded ? undefined : buildEstimatedTimeline({ baseTime: opts.baseTime, videoDur: opts.durationSeconds, distanceKm: trackStats(opts.points).distanceKm });
   return {

@@ -22,6 +22,8 @@ import { useDb } from '@/lib/db';
 import { buildMapStyle, MAP_STYLES, type MapStyleId } from '@/lib/mapStyles';
 import { distAtTrackTime, speedCurve, findStops, clampOffset, type TrackTimeline } from '@/lib/trackSync';
 import { waitForYT } from '@/lib/youtubeDuration';
+import { smoothLine, smoothOrigin, atIndex } from '@/lib/smoothLine';
+import { simplifyTrack } from '@/lib/track';
 import { trimRoute, MIN_TRIM_SECONDS } from '@/lib/trimRoute';
 import { t, useT } from '@/lib/i18n';
 
@@ -44,14 +46,17 @@ function haversineKm(a: [number, number], b: [number, number]) {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
-// Polyline with cumulative distance fractions, for "point at fraction" and "fraction at point"
+// Polyline with cumulative distance fractions, for "point at fraction" and "fraction at point".
+// Drawn with the same rounded corners as on the map; the fractions stay those of the recorded points,
+// so the cut shown here is exactly the one trimRoute() makes.
 function useLine(route: RouteConfig | null) {
   return useMemo(() => {
-    const coords = (route?.cities ?? []).map(c => [c.lng, c.lat] as [number, number]);
+    const points = (route?.cities ?? []).map(c => [c.lng, c.lat] as [number, number]);
     const cum = [0];
-    for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + haversineKm(coords[i - 1], coords[i]));
+    for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + haversineKm(points[i - 1], points[i]));
     const total = cum[cum.length - 1] || 1;
-    const frac = cum.map(c => c / total);
+    const coords = points.length > 2 ? smoothLine(points) : points;
+    const frac = (points.length > 2 ? smoothOrigin(points.length) : points.map((_, i) => i)).map(x => atIndex(cum, x) / total);
     const pointAt = (f: number): [number, number] | null => {
       if (coords.length < 2) return null;
       const x = Math.max(0, Math.min(1, f));
@@ -213,9 +218,9 @@ export default function SyncEditor({ routeId }: { routeId: string | null }) {
     map.fitBounds(b, { padding: padding(), duration: 0 });
     map.on('load', () => {
       const empty = { type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: line.coords } };
-      map.addSource('track', { type: 'geojson', data: empty });
+      map.addSource('track', { type: 'geojson', tolerance: 0.05, data: empty });
       map.addSource('cut', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addSource('covered', { type: 'geojson', data: { ...empty, geometry: { ...empty.geometry, coordinates: [] } } });
+      map.addSource('covered', { type: 'geojson', tolerance: 0.05, data: { ...empty, geometry: { ...empty.geometry, coordinates: [] } } });
       // parts that will be cut away: thin, dashed, reddish
       map.addLayer({ id: 'cut', type: 'line', source: 'cut', paint: { 'line-color': '#ff6b5a', 'line-opacity': 0.75, 'line-width': 2, 'line-dasharray': [1.5, 1.5] }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
       map.addLayer({ id: 'track', type: 'line', source: 'track', paint: { 'line-color': '#ffffff', 'line-opacity': 0.45, 'line-width': 3 }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
@@ -397,7 +402,7 @@ export default function SyncEditor({ routeId }: { routeId: string | null }) {
     }
     const cut = cutsSomething ? trimRoute({ ...route, syncOffset: offset }, trim[0], trim[1]) : null;
     try {
-      await updateUserRoute(route.id, { syncOffset: offset, ...(cut ?? {}), synced: true });
+      await updateUserRoute(route.id, { syncOffset: offset, ...(cut ?? { cities: simplifyTrack(route.cities) }), synced: true });
     } catch (e) {
       alert((e as Error).message);
       return;

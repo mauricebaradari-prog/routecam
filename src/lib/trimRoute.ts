@@ -1,5 +1,6 @@
 import type { RouteConfig } from '@/hooks/useEditorState';
 import { distAtTrackTime } from '@/lib/trackSync';
+import { simplifyTrack } from '@/lib/track';
 
 // Cut a recorded ride down to the part between two track times (seconds since the start of
 // the recording). Used by the sync editor so that the ride is exactly what the video shows –
@@ -51,7 +52,9 @@ export function trimRoute(route: RouteConfig, from: number, to: number): Partial
     const k = frac[i] > frac[i - 1] ? (f - frac[i - 1]) / (frac[i] - frac[i - 1]) : 0;
     return [coords[i - 1][0] + k * (coords[i][0] - coords[i - 1][0]), coords[i - 1][1] + k * (coords[i][1] - coords[i - 1][1])];
   };
-  const kept: [number, number][] = [pointAt(f0), ...coords.filter((_, i) => frac[i] > f0 && frac[i] < f1), pointAt(f1)];
+  const part = [pointAt(f0), ...coords.filter((_, i) => frac[i] > f0 && frac[i] < f1), pointAt(f1)];
+  // erst jetzt auf die endgültige Punktzahl ausdünnen – so bekommt der gezeigte Teil alle Punkte
+  const kept = simplifyTrack(part.map(([lng, lat]) => ({ lng, lat }))).map(p => [p.lng, p.lat] as [number, number]);
   const first = route.cities[0], last = route.cities[route.cities.length - 1];
   const cities = kept.map((c, i) => ({
     id: `${route.id}-t${i}`,
