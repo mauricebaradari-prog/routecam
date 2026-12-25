@@ -276,6 +276,47 @@ footer{padding:40px clamp(16px,4vw,64px);color:#6b7280;font-size:12px;border-top
 <h1 style="margin-bottom:24px">High Atlas.<br><span>2 routes, up to 2,078 m.</span></h1>
 <p class="lead" style="margin-bottom:80px">37.8 km of GPS-recorded riding in High Atlas, Morocco. Every route with onboard video, 3D map, elevation profile and every stop along the way.</p>
 <h2>High Atlas</h2><p class="sub">2 rides</p><nav class="routes"><a class="rt" href="/routes/zerkten-imouzzer-tichka-n9/"><img src="https://i.ytimg.com/vi/UyKnsToKt6M/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><div><b>Zerkten → Imouzzer Tichka</b><span>24.1 km · 2,002 m · High Atlas</span></div></a><a class="rt" href="/routes/tichka-telouet-p1506/"><img src="https://i.ytimg.com/vi/PzKe8KumAJo/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><div><b>Tichka turn-off → Telouet</b><span>13.7 km · 2,078 m · High Atlas</span></div></a></nav>
+<!--skill--><style>
+.sk #skill{scroll-margin-top:110px}
+.sk{margin:0 0 110px;color:#fff;font-family:var(--sans)}
+.sk-box{position:relative;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:#0a0a0a;overflow:hidden}
+.sk-top{display:grid;grid-template-columns:1.4fr 1fr}
+.sk-map{position:relative;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,#070707}
+.sk-m{display:block;width:100%;height:auto;cursor:crosshair}
+.sk-g path,.sk-l{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.sk-g path{stroke-width:4}.sk-l{stroke-width:2.6}.sk-f{opacity:.2}
+.sk-s{fill:#fff;stroke:#000;stroke-width:3}.sk-z{fill:#000;stroke:#fff;stroke-width:3}.sk-me{fill:var(--neon);stroke:#000;stroke-width:2.5}
+.sk-c{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.8}
+.sk-tip{position:absolute;left:0;top:0;pointer-events:none;padding:6px 10px;border-radius:10px;background:#1b1b1b;border:1px solid rgba(255,255,255,.14);font:500 12.5px/1.4 var(--mono);white-space:nowrap;opacity:0;transition:opacity .15s;z-index:2}
+.sk-tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.sk-in{padding:clamp(20px,2.6vw,32px);display:flex;flex-direction:column;justify-content:center;border-left:1px solid rgba(255,255,255,.08)}
+.sk-k{font-size:13px;color:#9ca3af}
+.sk .sk-n{margin:6px 0 0;font-size:clamp(28px,3vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.04em;display:flex;align-items:center;gap:12px;color:#fff}
+.sk-n i{width:14px;height:14px;border-radius:50%;flex:none}
+.sk .sk-d{margin:8px 0 20px;font-size:15px;line-height:1.5;color:#a3a3a3}
+.sk-bar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden}.sk-bar i{display:block;min-width:2px}
+.sk .sk-r{list-style:none;margin:16px 0 0;padding:0;font-size:15px;color:#ddd}
+.sk .sk-r li{display:grid;grid-template-columns:9px 1fr auto 44px;gap:10px;align-items:center;padding:7px 0;margin:0;border-top:1px solid rgba(255,255,255,.06)}.sk .sk-r li:first-child{border-top:0}.sk .sk-r li:before{content:none}
+.sk-r i,.sk-lg i{width:9px;height:9px;border-radius:50%}.sk-r b,.sk-r em{font:500 13.5px var(--mono);font-style:normal;text-align:right}.sk-r em{color:#9ca3af}
+.sk-ew{padding:20px clamp(16px,2.6vw,28px) 16px;border-top:1px solid rgba(255,255,255,.08)}
+.sk-e{display:block;width:100%;height:110px;cursor:crosshair}
+.sk-ax{display:flex;justify-content:space-between;font:500 12.5px var(--mono);color:#9ca3af;margin-top:8px}
+.sk .sk-t{max-width:760px;margin:22px 0 0;font-size:16px;line-height:1.6;color:#c9c9c9}
+.sk .sk-t a{color:var(--neon);text-decoration:none}.sk .sk-t a:hover{text-decoration:underline}
+.sk-lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#ddd;margin:0 0 14px}.sk-lg span{display:inline-flex;align-items:center;gap:7px}
+.sk-row{display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 104px 64px;gap:20px;align-items:center;padding:16px clamp(16px,2.4vw,26px);border-top:1px solid rgba(255,255,255,.06);text-decoration:none;color:#fff;transition:background .2s}
+.sk-row:first-child{border-top:0}.sk-row:hover,.sk-row:focus-visible{background:rgba(255,255,255,.04)}
+.sk-row b{font-size:16px;font-weight:600;letter-spacing:-.01em}.sk-row span{font-size:14px;color:#ddd;display:flex;align-items:center;gap:8px}.sk-row span i{width:9px;height:9px;border-radius:50%}
+.sk-row em{font:500 13.5px var(--mono);font-style:normal;color:#9ca3af;text-align:right}
+@media(max-width:760px){.sk-top{grid-template-columns:1fr}.sk-in{border-left:0;border-top:1px solid rgba(255,255,255,.08)}.sk{margin-bottom:80px}
+.sk-row{grid-template-columns:1fr auto;gap:10px 16px}.sk-row .sk-bar{grid-column:1/-1;grid-row:2}.sk-row em{grid-row:3;text-align:right}.sk-row span{grid-row:3}.sk-row b{grid-column:1/-1}}
+.prose .sk{margin:36px 0 44px}.prose .sk-top{grid-template-columns:1fr}.prose .sk-in{border-left:0;border-top:1px solid rgba(255,255,255,.08)}
+</style><section class="sk" style="margin:110px 0 0" aria-labelledby="skill">
+<h2 id="skill">How demanding are the roads?</h2>
+<p class="sub">Every stretch rated by its bends, in the same colours as in the app. Most demanding first.</p>
+<div class="sk-lg"><span><i style="background:#4ADE80"></i>Relaxed</span><span><i style="background:#FFD60A"></i>Balanced</span><span><i style="background:#FF9500"></i>Twisty</span><span><i style="background:#FF453A"></i>Demanding</span></div>
+<div class="sk-box"><a class="sk-row" href="/routes/zerkten-imouzzer-tichka-n9/#skill"><b>Zerkten → Imouzzer Tichka</b><div class="sk-bar" aria-hidden="true"><i style="width:15%;background:#4ADE80"></i><i style="width:47%;background:#FFD60A"></i><i style="width:30%;background:#FF9500"></i><i style="width:8%;background:#FF453A"></i></div><span><i style="background:#FFD60A"></i>Balanced</span><em>24.1 km</em></a><a class="sk-row" href="/routes/tichka-telouet-p1506/#skill"><b>Tichka turn-off → Telouet</b><div class="sk-bar" aria-hidden="true"><i style="width:49%;background:#4ADE80"></i><i style="width:31%;background:#FFD60A"></i><i style="width:9%;background:#FF9500"></i><i style="width:11%;background:#FF453A"></i></div><span><i style="background:#FFD60A"></i>Balanced</span><em>13.7 km</em></a></div>
+<p class="sk-t">A road gets the level that at least half of it reaches. The rating looks only at the bends, not at surface, gradient or traffic. <a href="/blog/how-demanding-is-the-road-road-difficulty/">How the rating works</a></p>
+</section><!--/skill-->
 <div style="margin-top:110px"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol></svg><section class="trk block" id="tracker" aria-labelledby="trk-h">
   <div class="head">
     <h2 id="trk-h">Record your own rides</h2>
