@@ -38,6 +38,7 @@ const LEFT = 16;   // die Knopfspalte sitzt in der Bento-Ansicht in der Karten-K
 const top = () => HEADER_HEIGHT + 16;
 const EDGE = 16;   // Abstand rechts/unten
 export const BENTO_GAP = 12;
+export const BENTO_BUTTONS = 296; // so hoch ist die Knopfspalte in der Karten-Kachel (mit Rand)
 export const BENTO_MIN_WIDTH = 1024; // darunter (Tablet/Handy) immer frei
 
 const KEY = 'routecam.bento';
@@ -192,7 +193,7 @@ function columnLayout(preset: Preset, has: (t: string) => boolean, vw: number, v
   const mainW = Math.round((W - BENTO_GAP) * sc.mainFrac);
   boxes[main] = fixed({ x: LEFT, y: TOP, w: mainW, h: H });
   const x = LEFT + mainW + BENTO_GAP, w = W - mainW - BENTO_GAP;
-  const sizes = col.map(t => t === 'V' ? Math.round(w * 9 / 16) + 82 /* Kopf- und Kanalzeile */ : t === 'M' ? Math.round(w * 0.75) : heights.get(t) ?? 200);
+  const sizes = col.map(t => t === 'V' ? Math.round(w * 9 / 16) + 82 /* Kopf- und Kanalzeile */ : t === 'M' ? Math.max(BENTO_BUTTONS, Math.round(w * 0.75)) : heights.get(t) ?? 200);
   const total = sizes.reduce((a, b) => a + b, 0) + BENTO_GAP * (col.length - 1);
   offset = Math.max(0, Math.min(offset, total - H));
   let y = TOP - offset;

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { Play, Pause, Video, Volume2, VolumeX } from 'lucide-react';
 import SkillRoad from '@/components/icons/SkillRoad';
-import { useBentoActive, useBentoTileBox } from '@/lib/bento';
+import { useBentoActive, useBentoTileBox, BENTO_BUTTONS } from '@/lib/bento';
 import NextRideCard from '@/components/NextRideCard';
 import { findNextRide } from '@/lib/nextRide';
 import { BentoScrollbar } from '@/components/BentoPicker';
@@ -442,7 +442,7 @@ export default function Home() {
         />
 
         {/* "Also ridden here" – perspective switch at the current position */}
-        {hasRoute && <PerspectiveSwitcher overlaps={perspectivesHere} onSwitch={switchPerspective} />}
+        {hasRoute && <PerspectiveSwitcher overlaps={perspectivesHere} box={mapBox} onSwitch={switchPerspective} />}
 
         {/* Like / share / rate / report – sits below the Elevation window (compass now lives in its header) */}
         {hasRoute && (
@@ -492,7 +492,11 @@ export default function Home() {
       {/* Bento-Ansicht: die Spalte sitzt oben links in der Karten-Kachel (das Raster nutzt die ganze Breite) */}
       <div
         className={`absolute z-[70] hidden md:flex flex-col items-center gap-3 md:gap-4 ${mapBox ? '' : 'top-[72px] left-4 md:top-[80px] md:left-6'} ${mapBox && mapBox.clipTop > 0 ? 'opacity-0 pointer-events-none' : ''}`}
-        style={mapBox ? { left: mapBox.x + 12, top: mapBox.y + 12 } : undefined}
+        style={mapBox ? {
+          left: mapBox.x + 12, top: mapBox.y + 12,
+          // flache Kachel (kleines Fenster): Spalte so weit verkleinern, dass sie hineinpasst
+          ...(mapBox.h < BENTO_BUTTONS ? { transform: `scale(${Math.max(0.6, mapBox.h / BENTO_BUTTONS).toFixed(3)})`, transformOrigin: '0 0' } : {}),
+        } : undefined}
       >
 
         {/* Play Button */}

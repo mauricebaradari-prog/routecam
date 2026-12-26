@@ -1711,7 +1711,7 @@ export default function GlobeMap({
         <RecenterButton detached={followDetached} onClick={recenter} containerRef={containerRef} extraBottom={sheetOpen && !landscape ? sheetPx() : 0}
           label={animationProgress > 0 ? t('Zurück zum Video') : t('Zurück zur Route')} />
       )}
-      {skill && cities.length >= 2 && skillSections.length > 0 && <SkillLegend landscape={landscape} phoneBottom={isMobile ? `calc(${landscape ? '0px' : SHEET_H} + 42px)` : undefined} />}
+      {skill && cities.length >= 2 && skillSections.length > 0 && <SkillLegend landscape={landscape} tileWidth={mapRect?.w} phoneBottom={isMobile ? `calc(${landscape ? '0px' : SHEET_H} + 42px)` : undefined} />}
       {/* Smartphone: die Knopfspalte links gibt es dort nicht – „Skill“ sitzt über „Zurück zur Position“ */}
       {isMobile && cities.length >= 2 && onToggleSkill && (
         <button type="button" onClick={onToggleSkill} aria-pressed={skill} aria-label={skill ? t('Anspruch der Strecke ausblenden') : t('Anspruch der Strecke zeigen')}
